@@ -1,5 +1,9 @@
 # Maintenance observations
 
+## 2026-11-29 · README arcade cover
+
+- The catalog rewrite moved the original cover into a collapsed footer, and the reader experienced it as removed. When restructuring this README, preserve the cover’s visible placement beneath the title. Compare the fenced artwork with the original revision and check that reading it requires no click.
+
 ## 2026-11-29 · Public skill catalog
 
 - **Discovery metadata.** The previous validator accepted a package whose required fields appeared only in a Markdown body example. Matching lines across the whole file hid the missing YAML fields. Keep a failing body-only fixture with the metadata parser.
