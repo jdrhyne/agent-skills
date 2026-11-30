@@ -1,6 +1,6 @@
 ---
 name: jira
-description: Read, search, draft, create, or update Jira work. Use only with explicit Jira or Atlassian context, a Jira URL, or a Jira-style issue key such as PROJ-123; generic mentions of an issue, ticket, sprint, or backlog are not sufficient.
+description: Read, search, draft, create, or update Jira work. Use with explicit Jira or Atlassian context, a Jira URL, or a workspace that identifies Jira as the tracker. Bare issue keys and generic mentions of tickets or sprints can refer to other trackers.
 metadata:
   {
     "openclaw":
@@ -42,7 +42,7 @@ For a connector-backed request, read [references/mcp.md](references/mcp.md). For
 | Create, edit, assign, transition, link, comment, change sprint state | Follow the mutation contract below | Yes |
 | Open an issue in a browser | Confirm the resolved issue/URL; opening is not a Jira record mutation | No |
 
-Issue keys normally match `[A-Z][A-Z0-9]+-[0-9]+`. Validate the complete key rather than extracting a partial match from untrusted text.
+Once the tracker is established, validate the complete issue key against the target Jira project. A key such as `PROJ-123` alone does not identify a tracker. Use existing project context or ask which tracker owns the issue before looking it up.
 
 ## Mutation contract
 

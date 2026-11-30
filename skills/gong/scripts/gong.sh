@@ -225,7 +225,7 @@ cleanup_temp_and_fail() {
 
 register_result_temp() {
   umask 077
-  RESULT_TEMP=$(mktemp) || fail "Could not create a temporary result file"
+  RESULT_TEMP=$(mktemp "${TMPDIR:-/tmp}/gong.XXXXXXXX") || fail "Could not create a temporary result file"
   RESULT_TEMPS+=("$RESULT_TEMP")
   if ! chmod 600 "$RESULT_TEMP"; then
     cleanup_temp_and_fail "$RESULT_TEMP" "Could not protect a temporary result file"

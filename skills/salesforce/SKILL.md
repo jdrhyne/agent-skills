@@ -2,7 +2,7 @@
 name: salesforce
 description: "Query and manage Salesforce CRM data via the Salesforce CLI (`sf`). Run SOQL/SOSL queries, inspect object schemas, create/update/delete records, bulk import/export, execute Apex, deploy metadata, and make raw REST API calls."
 homepage: https://developer.salesforce.com/tools/salesforcecli
-metadata: {"clawdbot":{"emoji":"☁️","requires":{"bins":["sf"]},"install":[{"id":"npm","kind":"node","package":"@salesforce/cli","bins":["sf"],"label":"Install Salesforce CLI (npm)"}]}}
+metadata: {"openclaw":{"emoji":"☁️","requires":{"bins":["sf"]},"install":[{"id":"npm","kind":"node","package":"@salesforce/cli","bins":["sf"],"label":"Install Salesforce CLI (npm)"}]}}
 permissions:
   - exec: "Runs the Salesforce CLI for authenticated CRM queries, metadata inspection, and administrative tasks."
   - file_write: "Writes query exports or import files only when the user asks for saved artifacts."
@@ -17,7 +17,7 @@ If the `sf` binary is not available, stop and ask the user to install the Salesf
 
 ## Safety Boundaries
 
-- Do not create, update, delete, deploy, or execute Apex without explicit user confirmation.
+- Respect an existing read-only mandate for the organization or workspace. With write access, create, update, delete, deploy or execute Apex only after explicit user confirmation of the target org and exact operation.
 - Do not reveal access tokens, auth URLs, refresh tokens, or verbose org-display output in chat.
 - Do not export data to files unless the user asked for a saved artifact or bulk workflow.
 - Do not target a production org by default when sandbox or staging access is available.
@@ -43,17 +43,8 @@ sf org login sfdx-url --sfdx-url-file authUrl.txt --alias my-org
 
 ### Manage orgs
 ```bash
-# List all authenticated orgs
-sf org list --json
-
-# Display info about the default org (access token, instance URL, username)
-sf org display --json
-
-# Display info about a specific org
-sf org display --target-org my-org --json
-
-# Display with SFDX auth URL (sensitive - contains refresh token)
-sf org display --target-org my-org --verbose --json
+# List configured aliases without rendering org-display credentials
+sf alias list --json
 
 # Open org in browser
 sf org open

@@ -106,7 +106,7 @@ Choose the pattern that fits your task:
 
 | Pattern | Lines | Best For | Example |
 |---------|-------|----------|---------|
-| **Mindset** | ~50 | Creative tasks requiring taste | frontend-design |
+| **Mindset** | ~50 | Decision reviews and reasoning frameworks | munger-observer |
 | **Process** | ~200 | Complex multi-step workflows | task-orchestrator |
 | **Tool** | ~300 | Precise operations on specific formats | ga4, jira |
 
@@ -133,11 +133,16 @@ Create `SKILL.md` with proper frontmatter. Add supporting files if needed.
 
 ### 3. Test It
 
-Load the skill in your agent (Clawdbot, Claude Code, etc.) and verify it works as expected.
+Load the skill in its target host and exercise its normal entry point. Record the commands, results, and any prerequisites you could not test.
 
 ### 4. Update the README
 
-Add your skill to the appropriate table in `README.md`.
+Add the skill’s runtime requirements to [COMPATIBILITY.md](COMPATIBILITY.md). The catalog reads each package’s YAML frontmatter. With Python 3.9+ and PyYAML installed (the release workflow pins PyYAML 6.0.2), run both commands from the repository root.
+
+```bash
+./scripts/update-readme.sh
+./scripts/validate-skills.sh
+```
 
 ### 5. Submit a PR
 

@@ -1,7 +1,7 @@
 ---
 name: ga4
 description: Read Google Analytics 4 reporting data through the GA4 Data API. Use for explicit GA4 property metadata, compatible metric/dimension reports, traffic analysis, key events, quotas, and bounded exports.
-metadata: {"clawdbot":{"emoji":"📊","requires":{"bins":["python3"]}}}
+metadata: {"openclaw":{"emoji":"📊","requires":{"bins":["python3"]}}}
 ---
 
 # GA4 Data API

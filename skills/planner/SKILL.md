@@ -1,7 +1,7 @@
 ---
 name: planner
 description: Create structured plans for multi-task projects that can be used by the task-orchestrator skill. Use when breaking down complex work into parallel and sequential tasks with dependencies.
-metadata: {"clawdbot":{"emoji":"📋"}}
+metadata: {"openclaw":{"emoji":"📋"}}
 permissions:
   - file_write: "May save the completed plan to a file when the user asks for a persisted artifact."
 ---
@@ -109,14 +109,7 @@ Each sprint must:
 
 ## Hand-off
 
-Once plan is ready, hand off to the **parallel-task worker**:
-
-```
-Please run parallel-task.md against my-plan.md
-```
-
-Or invoke directly:
-> "Run all unblocked tasks in plan.md using parallel subagents. Keep looping until all tasks are complete."
+Deliver the plan to the requester. When implementation is authorized, pass the plan, dependencies, write scopes, and validation steps to [task-orchestrator](../task-orchestrator/) or the host’s supported worker tools.
 
 ## Safety Boundaries
 
@@ -127,8 +120,6 @@ Or invoke directly:
 
 ---
 
-## Related
-
-- [`parallel-task`](../parallel-task/) — Parallel task worker that executes the plan this skill produces
+## Credits
 
 Adapted from am-will's codex-skills planner/parallel-task prompts.

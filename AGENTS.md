@@ -8,7 +8,8 @@ Instructions for AI agents working on this repository.
 agent-skills/
 ├── skills/      # Skills with tooling, scripts, or workflows
 ├── prompts/     # Pure instruction prompts (text only)
-├── clawdbot/    # Clawdbot-specific skills
+├── clawdbot/    # OpenClaw-oriented skills (historical directory name)
+├── codex/       # CLI integration skills
 ├── scripts/     # Repo maintenance scripts
 ├── README.md    # Main documentation (auto-generated sections)
 └── AGENTS.md    # This file
@@ -92,11 +93,10 @@ Before committing:
 
 If you add or update a skill **locally**, you must also:
 1) Add/update the corresponding skill folder in this repo
-2) Update the README skill list (Skills + Clawdbot-specific)
+2) Update `COMPATIBILITY.md` and regenerate the README catalog with `./scripts/update-readme.sh`
 3) Run `./scripts/validate-skills.sh`
 4) Open a **draft PR** with a clear What/Why/How/Testing description
 
-Use `clawdbot/skill-sync` if you want a helper, but the steps above are still required.
 
 ## Conventions
 

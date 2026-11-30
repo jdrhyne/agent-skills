@@ -1,6 +1,6 @@
 ---
 name: knowledge-graph
-description: Three-Layer Memory System — automatic fact extraction, entity-based knowledge graph, and weekly synthesis. Manages life/areas/ entities with atomic facts and living summaries.
+description: Maintain an explicitly requested workspace knowledge graph by appending sourced entity facts, looking up summaries or synthesizing changes.
 metadata: {"version":"1.1.0","openclaw":{"emoji":"🧠"}}
 permissions:
   - exec: "Uses local filesystem commands when creating entity folders or scheduled knowledge-graph jobs."
@@ -52,7 +52,7 @@ Use one JSON object per line:
 
 - Keep facts atomic. One durable fact per entry.
 - Append new facts instead of rewriting history.
-- When something changes, add a new fact and mark the old one as superseded.
+- When something changes, append a new fact whose `supersedes` field names the earlier ID. Derive active facts by excluding superseded IDs. Omit `supersedes` for a new independent fact.
 - Skip ephemera, greetings, speculation, and low-value chatter.
 - Check existing facts before adding duplicates.
 
@@ -68,7 +68,7 @@ Durable facts usually include:
 
 ### Fact Extraction
 
-1. Read the recent daily note and the recent conversation window.
+1. Read only the notes or conversation window in the requested scope.
 2. Identify durable facts worth preserving.
 3. Resolve entity type and slug.
 4. Create the entity folder if it does not exist.
@@ -80,7 +80,7 @@ Durable facts usually include:
 1. List entities changed during the week.
 2. Load active facts only.
 3. Rewrite `summary.md` in 3 to 8 concise lines.
-4. Ensure contradicted facts are marked superseded.
+4. Represent confirmed replacements with append-only supersession records. Keep unresolved conflicts visible in the summary.
 5. Record a short synthesis note in the daily log if applicable.
 
 ### Entity Lookup
@@ -110,7 +110,7 @@ If multiple agents share one workspace, point them at the same `life/` directory
 
 ## Safety Boundaries
 
-- Do not store sensitive secrets, credentials, or highly personal data unless the user explicitly asked for it.
+- Exclude credentials and secrets from the graph. Record personal facts only within the requested purpose, audience, and retention scope.
 - Do not create entities or facts for casual chat that has no durable value.
 - Do not inject the graph into every conversation by default.
 - Do not delete historical facts; supersede them with a newer fact instead.

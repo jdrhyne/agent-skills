@@ -9,7 +9,7 @@
   "scripts": {
     "generate": "node generate.js",
     "smoke": "node scripts/smoke-test.js",
-    "test": "npm run smoke && node generate.js --list"
+    "test": "npm run smoke && node scripts/conversion-test.js && node generate.js --list"
   },
   "keywords": [
     "pdf",
