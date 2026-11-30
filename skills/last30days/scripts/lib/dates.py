@@ -11,7 +11,9 @@ def get_date_range(days: int = 30) -> Tuple[str, str]:
         Tuple of (from_date, to_date) as YYYY-MM-DD strings
     """
     today = datetime.now(timezone.utc).date()
-    from_date = today - timedelta(days=days)
+    if days < 1:
+        raise ValueError("days must be positive")
+    from_date = today - timedelta(days=days - 1)
     return from_date.isoformat(), today.isoformat()
 
 
@@ -41,7 +43,8 @@ def parse_date(date_str: Optional[str]) -> Optional[datetime]:
 
     for fmt in formats:
         try:
-            return datetime.strptime(date_str, fmt).replace(tzinfo=timezone.utc)
+            parsed = datetime.strptime(date_str, fmt)
+            return parsed.astimezone(timezone.utc) if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
         except ValueError:
             continue
 

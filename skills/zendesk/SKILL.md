@@ -1,10 +1,10 @@
 ---
-name: Zendesk
+name: zendesk
 slug: zendesk
 version: 1.0.0
 description: Manage Zendesk tickets, users, and support workflows through the Zendesk API. Use when searching tickets, updating support state, checking users, or exporting queue data.
 changelog: Initial release with ticket management, user lookup, and workflow automation.
-metadata: {"clawdbot":{"emoji":"🎫","requires":{"bins":[],"env":["ZENDESK_SUBDOMAIN","ZENDESK_EMAIL","ZENDESK_TOKEN"]},"os":["linux","darwin","win32"]}}
+metadata: {"openclaw":{"emoji":"🎫","os":["linux","darwin","win32"]}}
 permissions:
   - network: "Calls the authenticated Zendesk API for ticket, user, and search operations."
   - file_write: "Writes exports only when the user asks for a saved report or dump."
@@ -24,13 +24,7 @@ Manage Zendesk tickets, users, and support workflows through the authenticated Z
 
 ## Setup
 
-Use these environment variables:
-
-- `ZENDESK_SUBDOMAIN`
-- `ZENDESK_EMAIL`
-- `ZENDESK_TOKEN`
-
-Build the Zendesk auth context from those variables and confirm access before trying ticket operations.
+Use an authenticated connector or local client for the intended tenant. For OAuth and existing single-tenant API-token setup, see [setup](setup.md). Use the [API reference](api-reference.md) for endpoint selection and [troubleshooting](troubleshooting.md) for provider errors.
 
 ## Workflow Rules
 
@@ -50,7 +44,7 @@ Build the Zendesk auth context from those variables and confirm access before tr
 
 ## Safety Boundaries
 
-- Do not read credentials from ad hoc files, memory stores, or chat history; use only the documented environment variables.
+- Use the authenticated connector or protected local credential configuration. Keep tokens out of chat, memory, process arguments and logs.
 - Do not close, merge, delete, or publicly reply to tickets without explicit confirmation.
 - Do not export ticket or user data to files unless the user asked for a saved artifact.
 - Do not send Zendesk data to any service other than the authenticated Zendesk API.

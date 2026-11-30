@@ -1,13 +1,3 @@
-#!/bin/bash
-# Cache management for Clawdbot docs
-case "$1" in
-  status)
-    echo "Cache status: OK (1-hour TTL)"
-    ;;
-  refresh)
-    echo "Forcing cache refresh..."
-    ;;
-  *)
-    echo "Usage: cache.sh {status|refresh}"
-    ;;
-esac
+#!/usr/bin/env bash
+echo "cache is unavailable. Use search.sh for the current documentation index or fetch-doc.sh for a page." >&2
+exit 1

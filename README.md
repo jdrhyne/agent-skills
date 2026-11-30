@@ -52,7 +52,7 @@ A collection of AI agent skills and prompts for [OpenClaw](https://github.com/op
 <!-- GENERATED_TRUST_BADGE_START -->
 <a href="https://agentverus.ai"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Frepo-certified-pct.json&cacheSeconds=300&style=for-the-badge&v=20260314-3" height="36"></a>
 
-> Every skill in this repo is scanned by [**AgentVerus**](https://agentverus.ai) — an open-source security scanner that detects prompt injection, data exfiltration, and hidden threats in AI agent skill files. Live results are published from the latest scan run. [View full results →](https://jdrhyne.github.io/agent-skills/skills/index.json)
+> The badges show [AgentVerus](https://agentverus.ai) scan results from the published catalog. The index records the scan date and covered packages. [View scan results](https://jdrhyne.github.io/agent-skills/skills/index.json)
 <!-- GENERATED_TRUST_BADGE_END -->
 
 
@@ -77,20 +77,14 @@ agent-skills/
 ├── skills/      # Skills with tooling, scripts, or structured workflows
 ├── prompts/     # Pure instruction prompts (guidance text only)
 ├── clawdbot/    # OpenClaw-specific skills
-└── codex/       # Codex CLI-specific skills
+└── codex/       # CLI and custom command workflows
 ```
 
 ## Compatibility
 
-**79% of skills work across all platforms** (OpenClaw, Claude Code, Codex).
+Choose a package by the tools it needs. For example, `ga4` uses Python and read-only Google OAuth, while `nutrient-openclaw` requires the OpenClaw plugin. The [compatibility matrix](COMPATIBILITY.md) lists the requirements for each package.
 
-| Category | Count | Platforms |
-|----------|-------|-----------|
-| Universal | 8 | ✅ All |
-| Portable | 18 | ✅ All (uses read/write/exec) |
-| OpenClaw-only | 7 | OpenClaw only |
-
-See **[COMPATIBILITY.md](./COMPATIBILITY.md)** for the full matrix and installation instructions per platform.
+For project work, the [catalog review](docs/skill-review-2026-11-29.md) compares planning, multi-agent implementation, and metric-driven experiments. It also records which workflows were tested offline.
 
 ## ClawHub release provenance
 
@@ -113,24 +107,17 @@ Skills include tooling, templates, scripts, or structured workflows:
 | [`google-ads`](skills/google-ads/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--google-ads--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Query, audit, and optimize Google Ads campaigns. |
 | [`gsc`](skills/gsc/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--gsc--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Read Google Search Console properties, Search Analytics, URL Inspection, and sitemaps. |
 | [`jira`](skills/jira/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--jira--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Read, search, draft, create, or update Jira work. |
-| [`last30days`](skills/last30days/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--last30days--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Research any topic from the last 30 days on Reddit + X + Web, synthesize findings, and write copy-paste-ready prompts. |
+| [`last30days`](skills/last30days/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--last30days--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Research recent discussion of a topic on Reddit, X and the web. |
 | [`nudocs`](skills/nudocs/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--nudocs--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Upload, edit, and export documents via Nudocs.ai. |
 | [`nutrient-openclaw`](skills/nutrient-openclaw/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--nutrient-openclaw--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Use the pinned Nutrient OpenClaw plugin to convert, OCR, extract, redact, watermark, sign, or inspect the last-known local credit record ... |
 | [`parallel-task`](skills/parallel-task/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--parallel-task--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Coordinate plan files by launching multiple parallel subagents for unblocked tasks. |
 | [`planner`](skills/planner/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--planner--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Create structured plans for multi-task projects that can be used by the task-orchestrator skill. |
 | [`remotion`](skills/remotion/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--remotion--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Best practices for Remotion video creation in React — compositions, sequences, animation, timing, and rendering. |
 | [`salesforce`](skills/salesforce/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--salesforce--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Query and manage Salesforce CRM data via the Salesforce CLI (`sf`). |
-| [`task-orchestrator`](skills/task-orchestrator/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--task-orchestrator--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Autonomous multi-agent task orchestration with dependency analysis, parallel tmux/Codex execution, and self-healing heartbeat monitoring. |
+| [`task-orchestrator`](skills/task-orchestrator/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--task-orchestrator--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Coordinate an authorized multi-agent implementation across Git worktrees. |
 | [`zendesk`](skills/zendesk/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fskills--zendesk--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Manage Zendesk tickets, users, and support workflows through the Zendesk API. |
 <!-- GENERATED_SKILLS_TABLE_END -->
 
-### Nutrient MCP & Document Processing
-
-- [Nutrient DWS MCP Server](https://github.com/PSPDFKit/nutrient-dws-mcp-server) — use for cloud document workflows.
-- [Nutrient Document Engine MCP Server](https://github.com/PSPDFKit/nutrient-document-engine-mcp-server) — use for self-hosted/on-prem workflows.
-- [Nutrient PDF MCP Server](https://github.com/PSPDFKit/nutrient-pdf-mcp-server) — use for low-level PDF object inspection/debugging.
-- [Nutrient MCP Server overview](https://www.nutrient.io/mcp-server-pdf-automation-llm) — docs and positioning for agentic PDF automation.
-- [Nutrient AI infrastructure overview](https://www.nutrient.io/ai/infrastructure/) — architecture overview and deployment guidance.
 
 ## Prompts
 
@@ -140,7 +127,7 @@ Pure instruction prompts — guidance text that works with any AI agent:
 | Prompt | Trust &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Description |
 |-------|-------|-------------|
 | [`frontend-design`](prompts/frontend-design/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--frontend-design--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Expert frontend design guidelines for creating beautiful, modern UIs. |
-| [`humanizer`](prompts/humanizer/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--humanizer--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Remove signs of AI-generated writing from text. |
+| [`humanizer`](prompts/humanizer/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--humanizer--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Edit writing for a natural voice while preserving the source facts, uncertainty, attribution, and author’s perspective. |
 | [`munger-observer`](prompts/munger-observer/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--munger-observer--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Review a specific decision, plan, or artifact using bounded evidence, counterevidence, alternatives, opportunity cost, and verifiable nex... |
 | [`senior-engineering`](prompts/senior-engineering/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--senior-engineering--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Engineering principles for building software like a senior engineer. |
 | [`web-design-guidelines`](prompts/web-design-guidelines/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fprompts--web-design-guidelines--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Review UI code for Web Interface Guidelines compliance. |
@@ -153,98 +140,46 @@ Skills designed specifically for [OpenClaw](https://github.com/openclaw/openclaw
 <!-- GENERATED_CLAWDBOT_TABLE_START -->
 | Skill | Trust &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Description |
 |-------|-------|-------------|
-| [`auto-updater`](clawdbot/auto-updater/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--auto-updater--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Automatically update OpenClaw and selected skills once daily. |
-| [`clawdbot-release-check`](clawdbot/clawdbot-release-check/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--clawdbot-release-check--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Check for new OpenClaw releases and notify once per new version. |
-| [`clawddocs`](clawdbot/clawddocs/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--clawddocs--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | OpenClaw documentation expert with decision tree navigation, search scripts, doc fetching, version tracking, and config snippets for all ... |
-| [`gallery-scraper`](clawdbot/gallery-scraper/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--gallery-scraper--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Bulk download images from login-protected gallery websites using an attached browser session. |
-| [`knowledge-graph`](clawdbot/knowledge-graph/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--knowledge-graph--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Three-Layer Memory System — automatic fact extraction, entity-based knowledge graph, and weekly synthesis. |
+| [`auto-updater`](clawdbot/auto-updater/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--auto-updater--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Set up or run explicitly requested OpenClaw and ClawHub updates for a named installation and selected skills, with before-and-after checks. |
+| [`clawdbot-release-check`](clawdbot/clawdbot-release-check/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--clawdbot-release-check--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Check for new stable OpenClaw releases and suppress repeated notices on consecutive runs. |
+| [`clawddocs`](clawdbot/clawddocs/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--clawddocs--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Find and cite current OpenClaw documentation for configuration, channels, models, the gateway, tools, installation and automation. |
+| [`gallery-scraper`](clawdbot/gallery-scraper/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--gallery-scraper--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Save visible gallery images from a user-selected gallery and page range using an authorized browser session or directly accessible image ... |
+| [`knowledge-graph`](clawdbot/knowledge-graph/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--knowledge-graph--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Maintain an explicitly requested workspace knowledge graph by appending sourced entity facts, looking up summaries or synthesizing changes. |
 | [`self-improving-agent`](clawdbot/self-improving-agent/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--self-improving-agent--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Captures learnings, errors, and corrections to enable continuous improvement. |
 | [`skill-sync`](clawdbot/skill-sync/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--skill-sync--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Sync skills between local installation and the GitHub source-of-truth repository. |
 | [`todo-tracker`](clawdbot/todo-tracker/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fclawdbot--todo-tracker--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Persistent TODO scratch pad for tracking tasks across sessions. |
 <!-- GENERATED_CLAWDBOT_TABLE_END -->
 
-## Codex-Specific
+## CLI and command workflows
 
-Skills designed for [Codex CLI](https://github.com/openai/codex) (OpenAI's coding agent):
+These packages help an agent use Codex CLI, Gemini CLI, or Claude Code custom commands.
 
 <!-- GENERATED_CODEX_TABLE_START -->
 | Skill | Trust &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Description |
 |-------|-------|-------------|
-| [`codex`](codex/codex/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fcodex--codex--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Use when the user asks to run Codex CLI (codex exec, codex resume) or references OpenAI Codex for code analysis, refactoring, or automate... |
+| [`codex`](codex/codex/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fcodex--codex--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Run Codex CLI tasks or resume an existing Codex session when the user asks to use codex exec or codex resume. |
 | [`command-creator`](codex/command-creator/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fcodex--command-creator--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | This skill should be used when creating a Claude Code slash command. |
-| [`gemini`](codex/gemini/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fcodex--gemini--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Use when the user asks to run Gemini CLI for code review, plan review, or big context (>200k) processing. |
+| [`gemini`](codex/gemini/) | <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fjdrhyne.github.io%2Fagent-skills%2Fskills%2Fcodex--gemini--SKILL.md.json&label=&style=for-the-badge&v=20260314-3" width="200"> | Use Gemini CLI when the user asks for Gemini code review, plan review, or large-context analysis. |
 <!-- GENERATED_CODEX_TABLE_END -->
-
-> **Note:** Most skills in `/skills/` and `/prompts/` are universal and work with Codex too. The `/codex/` folder contains skills specifically about *operating* Codex CLI.
-
----
 
 ## Installation
 
-### With OpenClaw
+Clone this repository, then choose a skill folder from the catalog. Install the whole folder so its scripts, templates, and references travel with `SKILL.md`.
 
-Add skill paths to your OpenClaw config:
+| Host | Where to put the selected folder |
+| --- | --- |
+| Codex | `~/.agents/skills/` for your account or `.agents/skills/` in a project. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) |
+| Claude Code | `~/.claude/skills/` for local sessions or `.claude/skills/` in a project. [Claude Code skills](https://code.claude.com/docs/en/skills) |
+| OpenClaw | The `skills/` directory in your agent workspace. To load a separate collection, configure `skills.load.extraDirs` with the directory containing the individual skill folders. [OpenClaw skills](https://docs.openclaw.ai/tools/skills) · [Configuration](https://docs.openclaw.ai/tools/skills-config) |
 
-```yaml
-skills:
-  paths:
-    - /path/to/agent-skills/skills/elegant-reports
-    - /path/to/agent-skills/prompts/frontend-design
-    - /path/to/agent-skills/clawdbot/todo-tracker
-```
-
-Or clone and add the whole repo:
+For example, from the repository root, install the planner for your Codex account if you do not already have a copy there.
 
 ```bash
-git clone https://github.com/jdrhyne/agent-skills.git ~/agent-skills
+mkdir -p "$HOME/.agents/skills"
+test ! -e "$HOME/.agents/skills/planner" && cp -R skills/planner "$HOME/.agents/skills/planner"
 ```
 
-### With Claude Code
-
-Copy skills to your Claude Code instructions directory:
-
-```bash
-# Copy a specific skill
-cp -r skills/elegant-reports ~/.claude/skills/
-
-# Or symlink
-ln -s $(pwd)/skills/planner ~/.claude/skills/
-```
-
-### With Codex CLI
-
-Copy skills to your Codex instructions directory:
-
-```bash
-# Copy Codex-specific skills
-cp -r codex/codex ~/.codex/skills/
-cp -r codex/gemini ~/.codex/skills/
-cp -r codex/command-creator ~/.codex/skills/
-
-# Copy universal skills you want
-cp -r skills/jira ~/.codex/skills/
-cp -r prompts/humanizer ~/.codex/skills/
-
-# Or symlink the whole repo for easy updates
-ln -s $(pwd) ~/.codex/agent-skills
-```
-
-Add to your Codex config (`~/.codex/config.toml`):
-
-```toml
-[skills]
-paths = [
-  "~/.codex/skills/codex",
-  "~/.codex/skills/gemini",
-  "~/.codex/skills/jira"
-]
-```
-
-### Manual
-
-Each skill/prompt is self-contained. Copy the `SKILL.md` file (and any supporting files) to your agent's context.
-
----
+Open the selected package’s `SKILL.md` for its prerequisites. Installing the folder makes the instructions discoverable. Services, plugins, credentials, and delegation tools depend on your environment.
 
 ## Skill vs Prompt
 

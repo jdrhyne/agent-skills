@@ -39,3 +39,15 @@ Registry publication, visibility changes, deletion, merging, and transfer are ou
 - Treat scanner timeouts or missing external credentials as not-run, never as passes.
 - Do not invoke live provider writes or credit-consuming Nutrient operations.
 - Do not publish, hide, delete, merge, or transfer a ClawHub listing during implementation.
+
+## November 29 catalog review
+
+The [catalog review](../skill-review-2026-11-29.md) records the package-level findings. This work targets the GitHub collection. The August ten-package ClawHub publication manifest has a separate release process.
+
+| Task | Depends on | Role and write scope | Validation and state |
+| --- | --- | --- | --- |
+| R1 | — | Planner, inventory and existing work | 34 packages at public revision `439cd3a`. Open PRs 29 and 30 add separate packages. Complete. |
+| R2 | R1 | Implementation, new builder folder | Clean installation and offline workflow fixtures. Independent review reproduced target drift and verified the regression fix. Complete. |
+| R3 | R1 | Implementation, existing skills and prompts | Read every entrypoint, check bundled tools by risk, and exercise scoped fixes with offline fixtures. Complete. |
+| R4 | R1 | Maintainer, catalog tooling and docs | Baseline false-pass fixture, corrected metadata validation, generated README and current host documentation. Complete. |
+| R5 | R2, R3, R4 | Reviewer, integrated candidate | Local verification receipts in the review. Public push and draft PR require owner approval. |

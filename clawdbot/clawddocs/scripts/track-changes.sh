@@ -1,16 +1,3 @@
-#!/bin/bash
-# Track changes to documentation
-case "$1" in
-  snapshot)
-    echo "Saving current state..."
-    ;;
-  list)
-    echo "Showing snapshots..."
-    ;;
-  since)
-    echo "Changes since $2..."
-    ;;
-  *)
-    echo "Usage: track-changes.sh {snapshot|list|since <date>}"
-    ;;
-esac
+#!/usr/bin/env bash
+echo "track-changes is unavailable. Use search.sh for the current documentation index or fetch-doc.sh for a page." >&2
+exit 1

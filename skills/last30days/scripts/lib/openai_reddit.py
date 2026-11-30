@@ -151,11 +151,7 @@ def parse_reddit_response(response: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     # Check for API errors first
     if "error" in response and response["error"]:
-        error = response["error"]
-        err_msg = error.get("message", str(error)) if isinstance(error, dict) else str(error)
-        _log_error(f"OpenAI API error: {err_msg}")
-        if http.DEBUG:
-            _log_error(f"Full error response: {json.dumps(response, indent=2)[:1000]}")
+        _log_error("OpenAI returned an error; Reddit results are unavailable.")
         return items
 
     # Try to find the output text
@@ -188,7 +184,7 @@ def parse_reddit_response(response: Dict[str, Any]) -> List[Dict[str, Any]]:
                 break
 
     if not output_text:
-        print(f"[REDDIT WARNING] No output text found in OpenAI response. Keys present: {list(response.keys())}", flush=True)
+        _log_error("No output text found in OpenAI response.")
         return items
 
     # Extract JSON from the response

@@ -1,110 +1,23 @@
 ---
 name: auto-updater
-description: "Automatically update OpenClaw and selected skills once daily. Runs via cron, checks for updates, applies them, and messages the user with a summary of what changed."
+description: Set up or run explicitly requested OpenClaw and ClawHub updates for a named installation and selected skills, with before-and-after checks.
 metadata: {"version":"1.1.0","openclaw":{"emoji":"🔄","os":["darwin","linux"]}}
 ---
 
-# Auto-Updater Skill
+# Auto-updater
 
-Keep OpenClaw and skills up to date automatically with daily update checks.
-
-## What It Does
-
-This skill sets up a daily cron job that:
-
-1. Updates OpenClaw itself (via package manager)
-2. Updates installed ClawHub skills (via `clawhub update --all`)
-3. Sends a summary of what changed
-
-## Setup
-
-### Quick Start
-
-Ask OpenClaw to set up the auto-updater:
-
-```
-Set up daily auto-updates for OpenClaw and installed skills.
-```
-
-Or manually add the cron job:
-
-```bash
-openclaw cron add \
-  --name "Daily Auto-Update" \
-  --cron "0 4 * * *" \
-  --tz "America/Los_Angeles" \
-  --session isolated \
-  --wake now \
-  --deliver \
-  --message "Run daily auto-updates: check for OpenClaw updates and update installed skills. Report what changed."
-```
-
-## How Updates Work
-
-### OpenClaw Updates
-
-For npm installs:
-
-```bash
-npm update -g openclaw@latest
-```
-
-After update, run health checks:
-
-```bash
-openclaw --profile default doctor --fix
-openclaw gateway restart
-```
-
-### Skill Updates
-
-```bash
-clawhub update --all
-```
-
-This checks installed ClawHub skills and updates to latest versions.
-
-## Manual Commands
-
-Run a manual skill update:
-
-```bash
-clawhub update --all --no-input --force
-```
-
-List installed ClawHub skills:
-
-```bash
-clawhub list
-```
-
-Check OpenClaw version:
+Identify the target installation, profile, workspace and requested skill slugs. Check the installed tools before choosing an update path.
 
 ```bash
 openclaw --version
+openclaw update --help
+openclaw update status
+clawhub list
+clawhub update --help
 ```
 
-## Troubleshooting
+For an authorized core update, use the method supported by that installation. Package-managed and container deployments may require updating through their owner. For an authorized skill update, run `clawhub update <slug>` in its workspace. Reserve `--all` for an explicit request covering every installed registry skill. If local modifications conflict, report the affected files and preserve them.
 
-### Updates Not Running
+For a recurring request, follow the [scheduling guide](references/agent-guide.md). A one-time status check or update needs no job. Verify core and skill versions after each change, run the installation's read-only health check and report individual failures. Repairing configuration, replacing local edits and sending a report to a new destination need their own scope.
 
-1. Verify cron is enabled (`openclaw cron list`)
-2. Ensure gateway is running continuously (`openclaw gateway status`)
-3. Confirm cron entry exists and timezone is correct
-
-### Common Failures
-
-- **Permission errors**: ensure the OpenClaw user can write to install paths
-- **Network errors**: verify internet connectivity
-- **Broken plugin/provider state**: run `openclaw --profile default doctor --fix`
-
-### Disable Auto-Updates
-
-```bash
-openclaw cron remove "Daily Auto-Update"
-```
-
-## Resources
-
-- https://docs.openclaw.ai
-- https://clawhub.com
+[OpenClaw update reference](https://docs.openclaw.ai/cli/update) · [Example reports](references/summary-examples.md)

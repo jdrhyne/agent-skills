@@ -13,17 +13,14 @@
  */
 
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
 
 // Configuration
 const CONFIG = {
   apiKey: process.env.NUTRIENT_DWS_API_KEY || '',
   apiUrl: 'https://api.nutrient.io/build',
   templatesDir: path.join(__dirname, 'templates'),
-  themesDir: path.join(__dirname, 'themes'),
-  sandboxDir: path.join(os.tmpdir(), 'elegant-reports-sandbox')
+  themesDir: path.join(__dirname, 'themes')
 };
 
 // Available templates and their themes
@@ -217,12 +214,8 @@ async function generatePdfApi(html, outputPath) {
   const FormData = require('form-data');
   const axios = require('axios');
   
-  // Write HTML to sandbox
-  const htmlPath = path.join(CONFIG.sandboxDir, 'report.html');
-  fs.writeFileSync(htmlPath, html);
-  
   const form = new FormData();
-  form.append('report.html', fs.createReadStream(htmlPath));
+  form.append('report.html', Buffer.from(html), { filename: 'report.html', contentType: 'text/html' });
   form.append('instructions', JSON.stringify({
     parts: [{ html: 'report.html' }],
     output: { type: 'pdf' }
@@ -233,32 +226,21 @@ async function generatePdfApi(html, outputPath) {
       ...form.getHeaders(),
       'Authorization': `Bearer ${CONFIG.apiKey}`
     },
-    responseType: 'arraybuffer'
+    responseType: 'arraybuffer',
+    maxRedirects: 0,
+    timeout: 120000
   });
   
-  fs.writeFileSync(outputPath, response.data);
-  return outputPath;
-}
-
-// Generate PDF via curl (fallback)
-function generatePdfCurl(html, outputPath) {
-  const htmlPath = path.join(CONFIG.sandboxDir, 'report.html');
-  fs.writeFileSync(htmlPath, html);
-  
-  const cmd = `curl -s -X POST '${CONFIG.apiUrl}' ` +
-    `-H 'Authorization: Bearer ${CONFIG.apiKey}' ` +
-    `-F 'report.html=@${htmlPath}' ` +
-    `-F 'instructions={"parts":[{"html":"report.html"}]}' ` +
-    `-o '${outputPath}'`;
-  
-  execSync(cmd);
+  const pdf = Buffer.from(response.data);
+  if (pdf.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    throw new Error('Nutrient DWS returned a response without a PDF header.');
+  }
+  fs.writeFileSync(outputPath, pdf);
   return outputPath;
 }
 
 // Main generate function
 async function generateReport(options) {
-  fs.mkdirSync(CONFIG.sandboxDir, { recursive: true });
-  
   if (!CONFIG.apiKey) {
     throw new Error('NUTRIENT_DWS_API_KEY not set. Export it before running this generator.');
   }
@@ -266,8 +248,8 @@ async function generateReport(options) {
   const {
     input,
     output,
-    template = 'report',
-    theme = 'light',
+    template,
+    theme,
     title,
     subtitle,
     author,
@@ -308,21 +290,26 @@ async function generateReport(options) {
   const html = populateTemplate(tpl, styles, data);
   
   // Determine output path
-  const outputPath = output || input.replace(/\.md$/, '.pdf');
+  if (!output && (!fs.existsSync(input) || !/\.md$/i.test(input))) {
+    throw new Error('Supply a PDF output path for inline content or a non-Markdown filename.');
+  }
+  const outputPath = output || input.replace(/\.md$/i, '.pdf');
+  if (!/\.pdf$/i.test(outputPath) || (fs.existsSync(input) && path.resolve(input) === path.resolve(outputPath))) {
+    throw new Error('Use a separate output path ending in .pdf.');
+  }
   
   // Optionally save HTML
   if (outputHtml) {
-    const htmlOutputPath = outputPath.replace(/\.pdf$/, '.html');
+    const htmlOutputPath = outputPath.replace(/\.pdf$/i, '.html');
+    if (fs.existsSync(input) && path.resolve(input) === path.resolve(htmlOutputPath)) {
+      throw new Error('HTML preview must be separate from the input file.');
+    }
     fs.writeFileSync(htmlOutputPath, html);
     console.log(`✓ HTML: ${htmlOutputPath}`);
   }
   
   // Generate PDF
-  try {
-    await generatePdfApi(html, outputPath);
-  } catch (e) {
-    generatePdfCurl(html, outputPath);
-  }
+  await generatePdfApi(html, outputPath);
   
   console.log(`✓ PDF: ${outputPath}`);
   return { html, pdf: outputPath };
@@ -382,6 +369,10 @@ Examples:
   
   // Parse arguments
   const input = args[0];
+  if (!fs.existsSync(input)) {
+    console.error('Error: input file does not exist.');
+    process.exit(1);
+  }
   let output = args[1]?.startsWith('--') ? undefined : args[1];
   
   const getArg = (flag) => {

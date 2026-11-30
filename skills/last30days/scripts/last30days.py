@@ -50,7 +50,7 @@ def load_fixture(name: str) -> dict:
     if fixture_path.exists():
         with open(fixture_path) as f:
             return json.load(f)
-    return {}
+    raise SystemExit(f"Mock fixture missing: {name}")
 
 
 def _search_reddit(
@@ -280,6 +280,7 @@ def main():
     )
     parser.add_argument("topic", nargs="?", help="Topic to research")
     parser.add_argument("--mock", action="store_true", help="Use fixtures")
+    parser.add_argument("--save", action="store_true", help="Save reports and raw responses in the local output directory")
     parser.add_argument(
         "--emit",
         choices=["compact", "json", "md", "context", "path"],
@@ -339,7 +340,7 @@ def main():
         sys.exit(1)
 
     # Load config
-    config = env.get_config()
+    config = {} if args.mock else env.get_config()
 
     # Check available sources
     available = env.get_available_sources(config)
@@ -371,23 +372,12 @@ def main():
     progress = ui.ProgressDisplay(args.topic, show_banner=True)
 
     # Show promo for missing keys BEFORE research
-    if missing_keys != 'none':
+    if missing_keys != 'none' and not args.mock:
         progress.show_promo(missing_keys)
 
     # Select models
     if args.mock:
-        # Use mock models
-        mock_openai_models = load_fixture("models_openai_sample.json").get("data", [])
-        mock_xai_models = load_fixture("models_xai_sample.json").get("data", [])
-        selected_models = models.get_models(
-            {
-                "OPENAI_API_KEY": "mock",
-                "XAI_API_KEY": "mock",
-                **config,
-            },
-            mock_openai_models,
-            mock_xai_models,
-        )
+        selected_models = {"openai": "offline-fixture", "xai": "offline-fixture"}
     else:
         selected_models = models.get_models(config)
 
@@ -453,7 +443,7 @@ def main():
         args.topic,
         from_date,
         to_date,
-        mode,
+        f"mock-{mode}" if args.mock else mode,
         selected_models.get("openai"),
         selected_models.get("xai"),
     )
@@ -465,8 +455,8 @@ def main():
     # Generate context snippet
     report.context_snippet_md = render.render_context_snippet(report)
 
-    # Write outputs
-    render.write_outputs(report, raw_openai, raw_xai, raw_reddit_enriched)
+    if args.save or args.emit == "path":
+        render.write_outputs(report, raw_openai, raw_xai, raw_reddit_enriched)
 
     # Show completion
     if sources == "web":
@@ -500,7 +490,7 @@ def output_result(
         print(render.get_context_path())
 
     # Output WebSearch instructions if needed
-    if web_needed:
+    if web_needed and emit_mode == "compact":
         print("\n" + "="*60)
         print("### WEBSEARCH REQUIRED ###")
         print("="*60)
@@ -508,12 +498,10 @@ def output_result(
         print(f"Date range: {from_date} to {to_date}")
         print("")
         print("Claude: Use your WebSearch tool to find 8-15 relevant web pages.")
-        print("EXCLUDE: reddit.com, x.com, twitter.com (already covered above)")
-        print("INCLUDE: blogs, docs, news, tutorials from the last 30 days")
+        print("Check actual source coverage and publication dates; link the original sources.")
         print("")
         print("After searching, synthesize WebSearch results WITH the Reddit/X")
-        print("results above. WebSearch items should rank LOWER than comparable")
-        print("Reddit/X items (they lack engagement metrics).")
+        print("results above. Weigh each source according to the claim it supports.")
         print("="*60)
 
 

@@ -36,7 +36,7 @@ examples/code-perf-demo/     a real run: 16.28 → 2.77 ms (5.9×). See RESULTS.
 arl() { node /path/to/autoresearch-loop/scripts/arl.mjs "$@"; }   # or put arl.mjs on PATH
 
 # In the project you're optimizing, after writing .auto/measure.sh (+ optional .auto/checks.sh):
-arl init --name "speed up X" --metric ms --direction lower
+arl init --name "speed up X" --metric ms --direction lower --file solution.js
 arl run                                   # runs measure.sh + checks.sh, parses METRIC
 arl log --status keep --desc "first idea" # --metric defaults from the last run; keep auto-commits
 # ...propose, run, log keep/discard until the stop condition...
@@ -44,7 +44,7 @@ arl status                                # baseline → best, MAD confidence
 arl finalize                              # writes .auto/RESULTS.md (durable implemented-improvements report)
 ```
 
-A `discard`/`crash`/`checks_failed` auto-reverts the code while preserving `.auto/`. A `keep` is refused if the last run failed checks (use `--force` to override). See `references/runtime-contract.md` for the full contract.
+A discarded trial restores the declared tracked files. A keep requires a fresh successful measurement of the same changes and passing guardrails. See `references/runtime-contract.md` for file selection and resuming an older session.
 
 ## Provenance
 

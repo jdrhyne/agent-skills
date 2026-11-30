@@ -1,17 +1,3 @@
-#!/bin/bash
-# Full-text index management (requires qmd)
-case "$1" in
-  fetch)
-    echo "Downloading all docs..."
-    ;;
-  build)
-    echo "Building search index..."
-    ;;
-  search)
-    shift
-    echo "Semantic search for: $*"
-    ;;
-  *)
-    echo "Usage: build-index.sh {fetch|build|search <query>}"
-    ;;
-esac
+#!/usr/bin/env bash
+echo "build-index is unavailable. Use search.sh for the current documentation index or fetch-doc.sh for a page." >&2
+exit 1

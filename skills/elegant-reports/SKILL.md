@@ -1,7 +1,7 @@
 ---
 name: elegant-reports
 description: Generate beautifully designed PDF reports with a Nordic/Scandinavian aesthetic. Use when creating polished executive briefings, analysis reports, or presentation-style PDF outputs from markdown and HTML via Nutrient DWS.
-metadata: {"clawdbot":{"requires":{"bins":["node","npm"]}}}
+metadata: {"openclaw":{"requires":{"bins":["node","npm"]}}}
 permissions:
   - exec: "Runs the local Node generator to list templates, render preview HTML, and create PDF outputs when the user asks."
   - file_read: "Reads bundled templates, themes, examples, and design references inside the skill directory plus user-approved input markdown files."

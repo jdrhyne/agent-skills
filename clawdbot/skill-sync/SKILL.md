@@ -31,16 +31,16 @@ skill-sync update
 ## Commands
 
 ### `skill-sync list`
-Shows all skills available in the remote repository.
+The helper requires Bash, Git and Python 3. Lists entries in the repository’s `skills/` category. The helper operates on that category only.
 
 ### `skill-sync install <name>`
-Installs/updates a skill from repo into local skills directory.
+Installs a skill into the local skills directory. When the current installation differs, the helper prints the backup path before replacement.
 
 ### `skill-sync install --all`
 Installs/updates all skills from repo.
 
 ### `skill-sync push <name>`
-Pushes local skill changes via branch + PR (`gh` CLI).
+Publishes a branch and opens a draft PR in the public repository. Review the complete local folder, including untracked files and generated data, before requesting approval for that exact public upload. Run this command only after approval. A failed validation may leave the dedicated cache on its preparation branch for inspection.
 
 ### `skill-sync update`
 Pulls latest repo changes without installing.
@@ -49,5 +49,6 @@ Pulls latest repo changes without installing.
 
 Default paths:
 - Repo clone: `~/.agent-skills-repo`
-- Local skills: `~/clawd/skills` (or `$CLAWD_SKILLS_DIR`)
+- Local skills: set `CLAWD_SKILLS_DIR` for a custom workspace. The default keeps an existing `~/clawd/skills` installation or selects the default OpenClaw workspace under `${OPENCLAW_STATE_DIR:-$HOME/.openclaw}/workspace/skills`.
+- Public PR preparation uses the repository's Python and PyYAML catalog tooling.
 - Remote: `https://github.com/jdrhyne/agent-skills.git`

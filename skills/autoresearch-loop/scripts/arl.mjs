@@ -10,14 +10,15 @@
 //   - checks.sh backpressure after a passing benchmark
 //
 // Subcommands:
-//   arl init   --name N --metric M [--unit U] [--direction lower|higher]
+//   arl init   --name N --metric M --file tracked-file [--file another-file] [--unit U] [--direction lower|higher]
 //   arl run    [--timeout S] [--checks-timeout S]   (runs .auto/measure.sh, then .auto/checks.sh)
 //   arl log    --status keep|discard|crash|checks_failed --metric X --desc "..."
 //              [--asi k=v ...] [--cost-unit U --cost N]   (appends row, scores, commits/reverts)
 //   arl status                                       (baseline/best/confidence summary)
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const AUTO = '.auto';
@@ -56,18 +57,17 @@ const isBetter = (v, ref, dir) => (dir === 'lower' ? v < ref : v > ref);
 
 // Returns { confidence: number|null, color } over the current segment.
 function computeConfidence(rows, segment, direction) {
-  const cur = rows.filter((r) => r.segment === segment && Number.isFinite(r.metric) && r.metric > 0);
+  const cur = rows.filter((r) => r.segment === segment && ['keep', 'discard'].includes(r.status) && Number.isFinite(r.metric));
   if (cur.length < 3) return { confidence: null, color: 'n/a' };
   const values = cur.map((r) => r.metric);
   const median = sortedMedian(values);
   const mad = sortedMedian(values.map((v) => Math.abs(v - median)));
   if (mad === 0) return { confidence: null, color: 'n/a' };
-  const seg = cur.filter((r) => r.segment === segment);
-  const baseline = seg.length ? seg[0].metric : null; // first row in segment = baseline
+  const baseline = cur.find(r => r.status === 'keep')?.metric ?? null;
   if (baseline === null) return { confidence: null, color: 'n/a' };
   let bestKept = null;
   for (const r of cur) {
-    if (r.status === 'keep' && r.metric > 0 && (bestKept === null || isBetter(r.metric, bestKept, direction))) {
+    if (r.status === 'keep' && (bestKept === null || isBetter(r.metric, bestKept, direction))) {
       bestKept = r.metric;
     }
   }
@@ -87,10 +87,14 @@ const readRows = () =>
     ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l))
     : [];
 function parseArgs(argv) {
-  const a = { _: [], asi: {} };
+  const a = { _: [], asi: {}, files: [] };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
-    if (t === '--asi') { const [k, ...v] = argv[++i].split('='); a.asi[k] = v.join('='); }
+    if (t === '--file') {
+      const file = argv[++i];
+      if (!file || file.startsWith('--')) die('--file requires a tracked file path');
+      a.files.push(file);
+    } else if (t === '--asi') { const [k, ...v] = argv[++i].split('='); a.asi[k] = v.join('='); }
     else if (t.startsWith('--')) a[t.slice(2)] = (argv[i + 1] && !argv[i + 1].startsWith('--')) ? argv[++i] : true;
     else a._.push(t);
   }
@@ -98,24 +102,61 @@ function parseArgs(argv) {
 }
 
 // ---------- subcommands ----------
+function git(...args) {
+  const result = sh('git', ['--literal-pathspecs', ...args]);
+  if (result.status !== 0) die(`git ${args[0]} failed: ${(result.stderr || result.error?.message || '').trim()}`);
+  return result.stdout;
+}
+
+function checkScope(files) {
+  if (!Array.isArray(files) || !files.length) die('initialize with --file for each tracked experiment file');
+  if (git('rev-parse', '--show-prefix').trim()) die('run arl from the repository root');
+  for (const file of files) {
+    if (typeof file !== 'string' || !file || path.isAbsolute(file) || path.normalize(file) !== file ||
+        file === '..' || file.startsWith('../') || file === '.auto' || file.startsWith('.auto/')) {
+      die('use an exact repository-relative path outside .auto/');
+    }
+    const entry = git('ls-files', '--stage', '-z', '--', file);
+    if (!/^100(644|755) [a-f0-9]+ 0\t/.test(entry) || entry.slice(entry.indexOf('\t') + 1) !== file + '\0') {
+      die(`expected one tracked regular file: ${file}`);
+    }
+  }
+  if (git('diff', '--cached', '--name-only', '--', ...files)) die('experiment files have staged changes');
+}
+
+function snapshot(state) {
+  checkScope(state.files);
+  const head = git('rev-parse', 'HEAD').trim();
+  const delta = git('diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD', '--', ...state.files);
+  return { head, digest: createHash('sha256').update(delta).digest('hex'), changed: Boolean(delta) };
+}
+
 function cmdInit(a) {
   if (!a.name || !a.metric) die('init requires --name and --metric');
+  const files = [...new Set(a.files)];
+  const initial = snapshot({ files });
+  if (initial.changed) die('experiment files must be clean at initialization');
   mkdirSync(AUTO, { recursive: true });
   const prev = readState();
   const segment = prev ? (prev.segment ?? 0) + 1 : 0; // re-init = new baseline segment
   const state = {
     name: a.name, metricName: a.metric, metricUnit: a.unit || '',
-    direction: a.direction === 'higher' ? 'higher' : 'lower', segment,
+    direction: a.direction === 'higher' ? 'higher' : 'lower', segment, files,
   };
   writeFileSync(STATE, JSON.stringify(state, null, 2) + '\n');
+  rmSync(LAST, { force: true });
   console.log(`init: "${state.name}" metric=${state.metricName}${state.metricUnit ? ' (' + state.metricUnit + ')' : ''} ${state.direction}-is-better segment=${segment}`);
 }
 
 function writeLast(obj) { writeFileSync(LAST, JSON.stringify(obj) + '\n'); }
 
 function cmdRun(a) {
+  rmSync(LAST, { force: true });
   if (!existsSync(MEASURE)) die(`missing ${MEASURE} — write the trial harness first`);
   const state = readState();
+  if (!state) die('initialize the session first');
+  const before = snapshot(state);
+  const trial = { ...before, segment: state.segment, id: randomUUID() };
   const t0 = Date.now();
   const r = sh('bash', [MEASURE], { timeout: (Number(a.timeout) || 600) * 1000 });
   const seconds = (Date.now() - t0) / 1000;
@@ -123,19 +164,17 @@ function cmdRun(a) {
   if (r.status !== 0) {
     console.log(`run: BENCHMARK FAILED (exit ${r.status}, ${seconds.toFixed(1)}s)`);
     console.log(out.split('\n').slice(-40).join('\n'));
-    writeLast({ ok: false, metric: null, metrics: {}, checksPassed: false, seconds, ts: new Date().toISOString() });
+    writeLast({ ...trial, ok: false, metric: null, metrics: {}, checksPassed: false, seconds, ts: new Date().toISOString() });
     console.log('\n→ arl log --status crash  (--metric not needed)');
+    process.exitCode = 1;
     return;
   }
-  const metrics = parseMetricLines(out);
-  if (Object.keys(metrics).length === 0) {
-    console.log(`run: no METRIC lines found (${seconds.toFixed(1)}s). measure.sh must emit "METRIC name=value".`);
-    console.log(out.split('\n').slice(-20).join('\n'));
-    return;
+  const metrics = parseMetricLines(r.stdout || '');
+  const primaryName = state.metricName;
+  if (!Object.hasOwn(metrics, primaryName)) {
+    writeLast({ ...trial, ok: false, metric: null, metrics, checksPassed: false, seconds });
+    die(`missing finite METRIC ${primaryName}=value on stdout`);
   }
-  // Primary metric = the one matching the session's metricName (else the only/first parsed).
-  const names = Object.keys(metrics);
-  const primaryName = state && metrics[state.metricName] !== undefined ? state.metricName : names[0];
   const primary = metrics[primaryName];
   console.log(`run: ok (${seconds.toFixed(1)}s) primary ${primaryName}=${primary} metrics=${JSON.stringify(metrics)}`);
   // checks.sh backpressure (does not affect primary metric)
@@ -146,20 +185,15 @@ function cmdRun(a) {
     if (!checksPassed) {
       console.log('checks: FAILED — cannot keep this result. Last 80 lines:');
       console.log(((c.stdout || '') + (c.stderr || '')).split('\n').slice(-80).join('\n'));
-      writeLast({ ok: true, metric: primary, metrics, checksPassed: false, seconds, ts: new Date().toISOString() });
+      writeLast({ ...trial, ok: true, metric: primary, metrics, checksPassed: false, seconds, ts: new Date().toISOString() });
       console.log('\n→ arl log --status checks_failed  (--metric not needed)');
+      process.exitCode = 1;
       return;
     }
     console.log('checks: passed');
   }
-  writeLast({ ok: true, metric: primary, metrics, checksPassed, seconds, ts: new Date().toISOString() });
-  console.log(`\n→ decide: arl log --status keep|discard  (--metric defaults to ${primary}; override if needed)`);
-}
-
-function gitRevertCodePreserveAuto() {
-  // Revert tracked code changes but preserve .auto/ (log, prompt, state).
-  sh('git', ['checkout', '--', '.', ':(exclude).auto']);
-  sh('git', ['clean', '-fd', '--', '.', ':(exclude).auto']);
+  writeLast({ ...trial, ok: true, metric: primary, metrics, checksPassed, seconds, ts: new Date().toISOString() });
+  console.log(`\n→ decide: arl log --status keep|discard  (measured ${primary})`);
 }
 
 function cmdLog(a) {
@@ -169,16 +203,16 @@ function cmdLog(a) {
   if (!['keep', 'discard', 'crash', 'checks_failed'].includes(status)) die('--status must be keep|discard|crash|checks_failed');
   const rows = readRows();
   const run = rows.length;
-  // Default --metric (and checks status) from the last `arl run` so the
-  // benchmark isn't run twice per trial. Explicit --metric overrides.
   const last = existsSync(LAST) ? JSON.parse(readFileSync(LAST, 'utf8')) : null;
-  const metric = a.metric !== undefined ? Number(a.metric) : (last && last.metric !== null ? Number(last.metric) : NaN);
-  if (a.metric === undefined && (!last || last.metric === null))
-    die('no --metric given and no .auto/last.json — run `arl run` first, or pass --metric');
-  if (status === 'keep' && last && last.checksPassed === false && a.force === undefined)
-    die('refusing to keep: last run failed checks. Log --status checks_failed, or pass --force to override.');
+  if (!last?.id || last.segment !== state.segment || rows.some(r => r.trialId === last.id)) die('run a fresh trial before logging');
+  const current = snapshot(state);
+  if (current.head !== last.head || current.digest !== last.digest) die('experiment changed since measurement; rerun the trial');
+  const metric = last.metric;
+  if (a.metric !== undefined && (!Number.isFinite(metric) || Number(a.metric) !== metric)) die('--metric differs from the measurement');
+  const permitted = !last.ok ? ['crash'] : !last.checksPassed ? ['checks_failed'] : ['keep', 'discard'];
+  if (!permitted.includes(status)) die(`trial allows status ${permitted.join(' or ')}`);
   const row = {
-    run, segment: state.segment, status,
+    run, trialId: last.id, segment: state.segment, sessionName: state.name, status,
     metric: Number.isFinite(metric) ? metric : null,
     metricName: state.metricName, unit: state.metricUnit, direction: state.direction,
     description: a.desc || '', asi: a.asi || {},
@@ -186,13 +220,12 @@ function cmdLog(a) {
     ts: new Date().toISOString(), commit: null,
   };
   if (status === 'keep') {
-    sh('git', ['add', '-A']);
-    const c = sh('git', ['commit', '-m', `autoresearch #${run}: ${row.description || 'keep'} [${state.metricName}=${row.metric}]`]);
-    const rev = sh('git', ['rev-parse', '--short', 'HEAD']);
-    row.commit = (rev.stdout || '').trim() || null;
-    if (c.status !== 0) console.log('warn: git commit failed (nothing to commit?)');
-  } else {
-    gitRevertCodePreserveAuto(); // discard / crash / checks_failed all revert code
+    if (current.changed) {
+      git('commit', '--only', '-m', `autoresearch #${run}: ${row.description || 'keep'} [${state.metricName}=${row.metric}]`, '--', ...state.files);
+    }
+    row.commit = git('rev-parse', '--short', 'HEAD').trim();
+  } else if (current.changed) {
+    git('restore', '--source=HEAD', '--worktree', '--', ...state.files);
   }
   appendFileSync(LOG, JSON.stringify(row) + '\n');
   const updated = readRows();
@@ -206,44 +239,45 @@ function cmdStatus() {
   const state = readState();
   const rows = readRows();
   if (!state || rows.length === 0) { console.log('status: no experiments yet'); return; }
-  const seg = rows.filter((r) => r.segment === state.segment && Number.isFinite(r.metric));
-  const baseline = seg.length ? seg[0].metric : null;
-  const kept = seg.filter((r) => r.status === 'keep');
+  const seg = rows.filter((r) => r.segment === state.segment);
+  const kept = seg.filter((r) => r.status === 'keep' && Number.isFinite(r.metric));
+  const baseline = kept[0]?.metric ?? null;
   let best = baseline;
   for (const r of kept) if (best === null || isBetter(r.metric, best, state.direction)) best = r.metric;
   const { confidence, color } = computeConfidence(rows, state.segment, state.direction);
-  console.log(`session: ${state.name}  (segment ${state.segment}, ${rows.length} runs)`);
+  console.log(`session: ${state.name}  (segment ${state.segment}, ${seg.length} runs)`);
   console.log(`metric:  ${state.metricName} (${state.direction} better)`);
   console.log(`baseline: ${baseline}${state.metricUnit}   best: ${best}${state.metricUnit}`);
-  if (baseline !== null && best !== null && best !== baseline) {
+  if (baseline !== null && baseline !== 0 && best !== null && best !== baseline) {
     const pct = (((best - baseline) / baseline) * 100).toFixed(1);
     console.log(`delta:    ${pct}%`);
   }
   console.log(`confidence: ${confidence === null ? 'n/a' : confidence.toFixed(1) + '× [' + color + ']'}`);
-  console.log(`kept:     ${kept.length} / ${rows.length}`);
+  console.log(`kept:     ${kept.length} / ${seg.length} (including baseline)`);
 }
 
-function cmdFinalize() {
-  const state = readState();
-  const rows = readRows();
-  if (!state || rows.length === 0) die('nothing to finalize — no experiments logged');
-  const seg = rows.filter((r) => r.segment === state.segment && Number.isFinite(r.metric));
-  const baseline = seg.length ? seg[0].metric : null;
-  const kept = rows.filter((r) => r.status === 'keep' && r.run > 0); // exclude baseline row
+function renderSegment(rows, title) {
+  const first = rows[0];
+  const accepted = rows.filter(r => r.status === 'keep' && Number.isFinite(r.metric));
+  const baseline = accepted[0]?.metric ?? null;
+  const kept = accepted.slice(1);
   let best = baseline;
-  for (const r of seg) if (r.status === 'keep' && (best === null || isBetter(r.metric, best, state.direction))) best = r.metric;
-  const { confidence, color } = computeConfidence(rows, state.segment, state.direction);
-  const u = state.metricUnit || '';
+  for (const r of kept) if (isBetter(r.metric, best, first.direction)) best = r.metric;
+  const { confidence, color } = computeConfidence(rows, first.segment, first.direction);
+  const u = first.unit || '';
   const pct = baseline && best !== null && best !== baseline ? (((best - baseline) / baseline) * 100).toFixed(1) + '%' : 'n/a';
-  const totalCost = rows.reduce((s, r) => s + (r.cost ? Number(r.cost.amount) || 0 : 0), 0);
+  const costs = new Map();
+  for (const { cost } of rows) {
+    if (cost && Number.isFinite(cost.amount)) costs.set(cost.unit, (costs.get(cost.unit) || 0) + cost.amount);
+  }
   const lines = [
-    `# Autoresearch results — ${state.name}`,
+    `# Autoresearch results — ${title}`,
     '',
-    `- Metric: \`${state.metricName}\` (${state.direction} is better)`,
+    `- Metric: \`${first.metricName}\` (${first.direction} is better)`,
     `- Baseline → Best: ${baseline}${u} → ${best}${u}  (${pct})`,
     `- Confidence: ${confidence === null ? 'n/a' : confidence.toFixed(1) + '× [' + color + ']'}`,
-    `- Trials: ${rows.length}  (kept ${kept.length}, discarded ${rows.filter((r) => r.status !== 'keep').length})`,
-    totalCost ? `- Total cost: ${totalCost}` : null,
+    `- Trials: ${rows.length} (${baseline === null ? 0 : 1} baseline, ${kept.length} kept changes, ${rows.filter(r => r.status !== 'keep').length} discarded or failed)`,
+    ...Array.from(costs, ([unit, amount]) => `- Total cost (${unit}): ${amount}`),
     '',
     '## Implemented improvements (kept)',
     '',
@@ -256,9 +290,27 @@ function cmdFinalize() {
     ...rows.filter((r) => r.status !== 'keep').map((r) => `- #${r.run} ${r.status}: ${r.description || ''}${r.asi && Object.keys(r.asi).length ? '  — ' + JSON.stringify(r.asi) : ''}`),
     '',
   ].filter((l) => l !== null);
-  const out = path.join(AUTO, 'RESULTS.md');
-  writeFileSync(out, lines.join('\n') + '\n');
-  console.log(`finalize: wrote ${out}  (baseline ${baseline}${u} → best ${best}${u}, ${pct}, ${kept.length} kept)`);
+  return lines.join('\n') + '\n';
+}
+
+function cmdFinalize() {
+  const state = readState();
+  const segments = new Map();
+  for (const row of readRows()) {
+    if (!Number.isSafeInteger(row.segment) || row.segment < 0) die('invalid segment in journal');
+    if (!segments.has(row.segment)) segments.set(row.segment, []);
+    segments.get(row.segment).push(row);
+  }
+  if (!state || !segments.has(state.segment)) die('no experiments logged for current segment');
+  const dir = path.join(AUTO, 'results');
+  mkdirSync(dir, { recursive: true });
+  for (const [id, rows] of segments) {
+    const title = rows[0].sessionName || (id === state.segment ? state.name : `segment ${id}`);
+    const report = renderSegment(rows, title);
+    writeFileSync(path.join(dir, `segment-${id}.md`), report);
+    if (id === state.segment) writeFileSync(path.join(AUTO, 'RESULTS.md'), report);
+  }
+  console.log(`finalize: wrote ${segments.size} segment report(s); current segment in .auto/RESULTS.md`);
 }
 
 // ---------- dispatch ----------

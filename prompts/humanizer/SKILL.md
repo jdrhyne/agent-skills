@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Remove signs of AI-generated writing from text. Use when editing or reviewing text to make it sound more natural and human-written. Based on Wikipedia's comprehensive "Signs of AI writing" guide. Detects and fixes patterns including inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary words, negative parallelisms, and excessive conjunctive phrases.
+description: Edit writing for a natural voice while preserving the source facts, uncertainty, attribution, and author’s perspective.
 ---
 
 # Humanizer: Remove AI Writing Patterns
@@ -16,6 +16,8 @@ When given text to humanize:
 3. **Preserve meaning** - Keep the core message intact
 4. **Maintain voice** - Match the intended tone (formal, casual, technical, etc.)
 5. **Add soul** - Don't just remove bad patterns; inject actual personality
+
+**Preserve the evidence.** Editing changes expression, not the facts available. Do not invent dates, numbers, features, quotations, sources, research findings, motives, or the author's experiences and opinions. Keep meaningful uncertainty and attribution. If concrete detail is missing, simplify the claim or flag the gap separately; use new facts only when supplied or verified within the requested scope. First-person voice must reflect the author's stated perspective, not a perspective you add.
 
 ---
 
@@ -33,7 +35,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 ### How to add voice:
 
-**Have opinions.** Don't just report facts - react to them. "I genuinely don't know how to feel about this" is more human than neutrally listing pros and cons.
+**Keep the author's opinions.** Express their stated reactions naturally; do not supply a reaction on their behalf. Neutral reporting can be the right voice.
 
 **Vary your rhythm.** Short punchy sentences. Then longer ones that take their time getting where they're going. Mix it up.
 
@@ -43,13 +45,13 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 **Let some mess in.** Perfect structure feels algorithmic. Tangents, asides, and half-formed thoughts are human.
 
-**Be specific about feelings.** Not "this is concerning" but "there's something unsettling about agents churning away at 3am while nobody's watching."
+**Be specific about feelings when the source is specific.** Keep the author's stated concern and its reason; do not add a time, scene, or experience to make it vivid.
 
 ### Before (clean but soulless):
 > The experiment produced interesting results. The agents generated 3 million lines of code. Some developers were impressed while others were skeptical. The implications remain unclear.
 
 ### After (has a pulse):
-> I genuinely don't know how to feel about this one. 3 million lines of code, generated while the humans presumably slept. Half the dev community is losing their minds, half are explaining why it doesn't count. The truth is probably somewhere boring in the middle - but I keep thinking about those agents working through the night.
+> The agents generated 3 million lines of code. Some developers were impressed; others were skeptical. What those results mean is still unclear.
 
 ---
 
@@ -65,7 +67,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > The Statistical Institute of Catalonia was officially established in 1989, marking a pivotal moment in the evolution of regional statistics in Spain. This initiative was part of a broader movement across Spain to decentralize administrative functions and enhance regional governance.
 
 **After:**
-> The Statistical Institute of Catalonia was established in 1989 to collect and publish regional statistics independently from Spain's national statistics office.
+> The Statistical Institute of Catalonia was established in 1989, during Spain's decentralization of administrative functions.
 
 ---
 
@@ -79,7 +81,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Her views have been cited in The New York Times, BBC, Financial Times, and The Hindu. She maintains an active social media presence with over 500,000 followers.
 
 **After:**
-> In a 2024 New York Times interview, she argued that AI regulation should focus on outcomes rather than methods.
+> The New York Times, BBC, Financial Times, and The Hindu have cited her views. She has over 500,000 social media followers.
 
 ---
 
@@ -93,7 +95,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > The temple's color palette of blue, green, and gold resonates with the region's natural beauty, symbolizing Texas bluebonnets, the Gulf of Mexico, and the diverse Texan landscapes, reflecting the community's deep connection to the land.
 
 **After:**
-> The temple uses blue, green, and gold colors. The architect said these were chosen to reference local bluebonnets and the Gulf coast.
+> The temple uses blue, green, and gold.
 
 ---
 
@@ -107,7 +109,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Nestled within the breathtaking region of Gonder in Ethiopia, Alamata Raya Kobo stands as a vibrant town with a rich cultural heritage and stunning natural beauty.
 
 **After:**
-> Alamata Raya Kobo is a town in the Gonder region of Ethiopia, known for its weekly market and 18th-century church.
+> Alamata Raya Kobo is a town in the Gonder region of Ethiopia.
 
 ---
 
@@ -121,7 +123,9 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Due to its unique characteristics, the Haolai River is of interest to researchers and conservationists. Experts believe it plays a crucial role in the regional ecosystem.
 
 **After:**
-> The Haolai River supports several endemic fish species, according to a 2019 survey by the Chinese Academy of Sciences.
+> The Haolai River interests researchers and conservationists.
+
+**Editorial note:** The input does not identify the experts or evidence for the ecological claim. Request that source if the claim needs to remain.
 
 ---
 
@@ -135,7 +139,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Despite its industrial prosperity, Korattur faces challenges typical of urban areas, including traffic congestion and water scarcity. Despite these challenges, with its strategic location and ongoing initiatives, Korattur continues to thrive as an integral part of Chennai's growth.
 
 **After:**
-> Traffic congestion increased after 2015 when three new IT parks opened. The municipal corporation began a stormwater drainage project in 2022 to address recurring floods.
+> Korattur faces traffic congestion and water scarcity.
 
 ---
 
@@ -151,7 +155,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Additionally, a distinctive feature of Somali cuisine is the incorporation of camel meat. An enduring testament to Italian colonial influence is the widespread adoption of pasta in the local culinary landscape, showcasing how these dishes have integrated into the traditional diet.
 
 **After:**
-> Somali cuisine also includes camel meat, which is considered a delicacy. Pasta dishes, introduced during Italian colonization, remain common, especially in the south.
+> Somali cuisine includes camel meat. Pasta dishes are also common, reflecting Italian colonial influence.
 
 ---
 
@@ -165,7 +169,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Gallery 825 serves as LAAA's exhibition space for contemporary art. The gallery features four separate spaces and boasts over 3,000 square feet.
 
 **After:**
-> Gallery 825 is LAAA's exhibition space for contemporary art. The gallery has four rooms totaling 3,000 square feet.
+> Gallery 825 is LAAA's exhibition space for contemporary art. It has four spaces and covers over 3,000 square feet.
 
 ---
 
@@ -177,7 +181,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > It's not just about the beat riding under the vocals; it's part of the aggression and atmosphere. It's not merely a song, it's a statement.
 
 **After:**
-> The heavy beat adds to the aggressive tone.
+> The beat adds to the song's aggression and atmosphere.
 
 ---
 
@@ -189,7 +193,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > The event features keynote sessions, panel discussions, and networking opportunities. Attendees can expect innovation, inspiration, and industry insights.
 
 **After:**
-> The event includes talks and panels. There's also time for informal networking between sessions.
+> The event includes keynote sessions, panel discussions, and networking opportunities.
 
 ---
 
@@ -213,7 +217,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Our journey through the universe has taken us from the singularity of the Big Bang to the grand cosmic web, from the birth and death of stars to the enigmatic dance of dark matter.
 
 **After:**
-> The book covers the Big Bang, star formation, and current theories about dark matter.
+> The discussion covers the Big Bang, the birth and death of stars, and dark matter.
 
 ---
 
@@ -253,7 +257,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > - **Security:** Security has been strengthened with end-to-end encryption.
 
 **After:**
-> The update improves the interface, speeds up load times through optimized algorithms, and adds end-to-end encryption.
+> The update improves the interface and performance, and adds end-to-end encryption.
 
 ---
 
@@ -279,16 +283,16 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > ✅ **Next Steps:** Schedule follow-up meeting
 
 **After:**
-> The product launches in Q3. User research showed a preference for simplicity. Next step: schedule a follow-up meeting.
+> The product launches in Q3. Users prefer simplicity. Next step: schedule a follow-up meeting.
 
 ---
 
 ### 18. Curly Quotation Marks
 
-**Problem:** ChatGPT uses curly quotes ("...") instead of straight quotes ("...").
+**Problem:** ChatGPT uses curly quotes (“...”) instead of straight quotes ("...").
 
 **Before:**
-> He said "the project is on track" but others disagreed.
+> He said “the project is on track” but others disagreed.
 
 **After:**
 > He said "the project is on track" but others disagreed.
@@ -307,7 +311,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > Here is an overview of the French Revolution. I hope this helps! Let me know if you'd like me to expand on any section.
 
 **After:**
-> The French Revolution began in 1789 when financial crisis and food shortages led to widespread unrest.
+> An overview of the French Revolution.
 
 ---
 
@@ -315,13 +319,13 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 **Words to watch:** as of [date], Up to my last training update, While specific details are limited/scarce..., based on available information...
 
-**Problem:** AI disclaimers about incomplete information get left in text.
+**Problem:** Boilerplate about the model distracts from the subject. Keep uncertainty that reflects the available evidence; removing a disclaimer must not turn a tentative claim into a fact.
 
 **Before:**
 > While specific details about the company's founding are not extensively documented in readily available sources, it appears to have been established sometime in the 1990s.
 
 **After:**
-> The company was founded in 1994, according to its registration documents.
+> The company appears to have been founded in the 1990s, but the exact date is unclear.
 
 ---
 
@@ -371,7 +375,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > The future looks bright for the company. Exciting times lie ahead as they continue their journey toward excellence. This represents a major step in the right direction.
 
 **After:**
-> The company plans to open two more locations next year.
+> [Delete this conclusion; it contains no concrete information.]
 
 ---
 
@@ -384,6 +388,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
    - Sounds natural when read aloud
    - Varies sentence structure naturally
    - Uses specific details over vague claims
+   - Adds no unsupported facts, sources, or author perspectives
    - Maintains appropriate tone for context
    - Uses simple constructions (is/are/has) where appropriate
 5. Present the humanized version
@@ -402,7 +407,9 @@ Provide:
 > The new software update serves as a testament to the company's commitment to innovation. Moreover, it provides a seamless, intuitive, and powerful user experience—ensuring that users can accomplish their goals efficiently. It's not just an update, it's a revolution in how we think about productivity. Industry experts believe this will have a lasting impact on the entire sector, highlighting the company's pivotal role in the evolving technological landscape.
 
 **After (Humanized):**
-> The software update adds batch processing, keyboard shortcuts, and offline mode. Early feedback from beta testers has been positive, with most reporting faster task completion.
+> The software update aims to improve usability and help users work more efficiently.
+
+**Editorial note:** The input provides no specific features or supporting evidence for the claimed industry impact.
 
 **Changes made:**
 - Removed "serves as a testament" (inflated symbolism)
@@ -412,7 +419,7 @@ Provide:
 - Removed "It's not just...it's..." (negative parallelism)
 - Removed "Industry experts believe" (vague attribution)
 - Removed "pivotal role" and "evolving landscape" (AI vocabulary)
-- Added specific features and concrete feedback
+- Preserved the stated usability goal without inventing features or customer feedback
 
 ---
 
@@ -421,3 +428,5 @@ Provide:
 This skill is based on [Wikipedia:Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing), maintained by WikiProject AI Cleanup. The patterns documented there come from observations of thousands of instances of AI-generated text on Wikipedia.
 
 Key insight from Wikipedia: "LLMs use statistical algorithms to guess what should come next. The result tends toward the most statistically likely result that applies to the widest variety of cases."
+
+Original skill by [@blader](https://github.com/blader/humanizer).

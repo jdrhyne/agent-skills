@@ -133,7 +133,7 @@ The Command Creator follows a structured 6-step workflow:
 **Auto-detection Logic**:
 1. Check if current directory is inside a git repository
 2. Default to project-level (`.claude/commands/`) if in git repo
-3. Default to global (`~/.claude/commands/`) if not in git repo
+3. Outside a repository, use the named project or clarify scope. Use the user-level directory for an explicitly global command.
 4. Allow user override for explicit location preference
 
 **User is informed** of the chosen location before proceeding.

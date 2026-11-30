@@ -24,16 +24,18 @@ After ≥3 runs in the current segment, `arl log` reports `confidence = |best_ke
 ## `arl` commands
 
 ```bash
-arl init  --name "<session>" --metric <name> [--unit ms] [--direction lower|higher]
+arl init  --name "<session>" --metric <name> --file path/to/file [--file another/file] [--unit ms] [--direction lower|higher]
 arl run   [--timeout 600] [--checks-timeout 300]   # runs measure.sh, parses METRIC, then checks.sh
 arl log   --status keep|discard|crash|checks_failed [--metric <X>] --desc "..." \
-          [--asi key=value ...] [--cost-unit tokens --cost 14200] [--force]
+          [--asi key=value ...] [--cost-unit tokens --cost 14200]
 arl status
+arl finalize  # .auto/RESULTS.md for this segment; .auto/results/segment-N.md for each segment
 ```
 
-- `arl run` persists the parsed primary metric + checks result to `.auto/last.json`, so **`arl log` does not need `--metric`** — it defaults to the last run (pass `--metric` only to override). This avoids running the benchmark twice per trial.
-- `keep` → `git add -A && git commit` (advances baseline). **Refused** if the last run failed checks (override with `--force`) — the guardrail can't be silently bypassed.
-- `discard`/`crash`/`checks_failed` → reverts tracked code via `git checkout/clean -- . :(exclude).auto`, **preserving `.auto/`** so the log and prompt survive.
+- Start at the root of an isolated Git worktree and declare each clean, tracked, regular file the trial may edit. Reserve those paths for the experiment. For sessions created before file selection was supported, restore or save pending work and start a new segment with `arl init --file ...`. Earlier log entries remain readable.
+- `arl run` records the trial ID, starting revision, file diff fingerprint, primary metric and checks result. Benchmark errors, missing primary metrics and failed checks return nonzero. `arl log` consumes the matching trial once. An optional `--metric` must match the measured value.
+- `keep` commits changes to the declared files after a passing trial. The clean baseline records the existing revision. A failed commit stops the operation.
+- `discard`, `crash` and `checks_failed` restore only the declared files if they still match the measured trial. Staged changes to those files block the operation. Unrelated staged and untracked files stay outside the experiment. Use a single writer for each session.
 - `--asi` (agent self-insight) records *what was learned*, not what was done — the only thing that survives a discard's revert. Annotate failures heavily.
 - `--cost` extends pi's schema with our cost-per-trial tracking (improvement-per-cost).
 
@@ -56,5 +58,5 @@ echo "METRIC primary_name=$result"
 set -euo pipefail
 # Suppress success noise; surface only errors (last 80 lines are fed back).
 run_tests   2>&1 | tail -50
-run_typecheck 2>&1 | grep -i error || true
+run_typecheck 2>&1 | tail -50
 ```

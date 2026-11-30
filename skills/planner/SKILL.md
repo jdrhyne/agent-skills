@@ -1,7 +1,7 @@
 ---
 name: planner
 description: Create structured plans for multi-task projects that can be used by the task-orchestrator skill. Use when breaking down complex work into parallel and sequential tasks with dependencies.
-metadata: {"clawdbot":{"emoji":"📋"}}
+metadata: {"openclaw":{"emoji":"📋"}}
 permissions:
   - file_write: "May save the completed plan to a file when the user asks for a persisted artifact."
 ---

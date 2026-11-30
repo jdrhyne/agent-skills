@@ -89,7 +89,7 @@ Validation:
 
 After subagents complete:
 1. Collect results
-2. **ALWAYS mark completed tasks** and update with:
+2. Confirm the diff and each task's acceptance checks before marking it complete. Record blocked or unverified work separately. Update the plan with:
    - Concise work log
    - Files modified/created
    - Errors or gotchas encountered

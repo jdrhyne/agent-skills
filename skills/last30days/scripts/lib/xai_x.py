@@ -127,11 +127,7 @@ def parse_x_response(response: Dict[str, Any]) -> List[Dict[str, Any]]:
 
     # Check for API errors first
     if "error" in response and response["error"]:
-        error = response["error"]
-        err_msg = error.get("message", str(error)) if isinstance(error, dict) else str(error)
-        _log_error(f"xAI API error: {err_msg}")
-        if http.DEBUG:
-            _log_error(f"Full error response: {json.dumps(response, indent=2)[:1000]}")
+        _log_error("xAI returned an error; X results are unavailable.")
         return items
 
     # Try to find the output text

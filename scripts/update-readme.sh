@@ -31,56 +31,7 @@ BADGE_VERSION="${BADGE_VERSION:-$(existing_badge_version)}"
 BADGE_VERSION="${BADGE_VERSION:-$(date -u +%Y%m%d-%H%M%S)}"
 
 extract_description() {
-  skill_md="$1"
-
-  python3 - "$skill_md" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-text = Path(sys.argv[1]).read_text()
-lines = text.splitlines()
-
-if not lines or lines[0].strip() != "---":
-    print("")
-    raise SystemExit(0)
-
-frontmatter = []
-for line in lines[1:]:
-    if line.strip() == "---":
-        break
-    frontmatter.append(line.rstrip("\n"))
-
-description = ""
-i = 0
-while i < len(frontmatter):
-    line = frontmatter[i]
-    if not line.startswith("description:"):
-        i += 1
-        continue
-
-    value = line.split(":", 1)[1].strip()
-    if not value or value[0] in ">|":
-        parts = []
-        i += 1
-        while i < len(frontmatter):
-            next_line = frontmatter[i]
-            if re.match(r"^[A-Za-z0-9_-]+:", next_line):
-                break
-            if next_line.strip():
-                parts.append(next_line.strip())
-            i += 1
-        description = " ".join(parts)
-    else:
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        description = value
-    break
-
-description = re.sub(r"\s+", " ", description).strip()
-description = description.replace("|", "&#124;")
-print(description)
-PY
+  python3 "$REPO_ROOT/scripts/skill_metadata.py" description "$1"
 }
 
 badge_image_url() {
@@ -105,7 +56,7 @@ generate_trust_block() {
   cat <<EOF
 <a href="https://agentverus.ai"><img src="$(repo_badge_url)" height="36"></a>
 
-> Every skill in this repo is scanned by [**AgentVerus**](https://agentverus.ai) — an open-source security scanner that detects prompt injection, data exfiltration, and hidden threats in AI agent skill files. Live results are published from the latest scan run. [View full results →](https://jdrhyne.github.io/agent-skills/skills/index.json)
+> The badges show [AgentVerus](https://agentverus.ai) scan results from the published catalog. The index records the scan date and covered packages. [View scan results](https://jdrhyne.github.io/agent-skills/skills/index.json)
 EOF
 }
 
@@ -210,7 +161,7 @@ render_readme() {
   fi
 }
 
-tmp_file="$(mktemp)"
+tmp_file="$(mktemp "${README}.XXXXXX")"
 trap 'rm -f "$tmp_file"' EXIT
 
 render_readme > "$tmp_file"
@@ -226,6 +177,7 @@ if [ "$MODE" = "check" ]; then
   exit 0
 fi
 
+python3 -c 'import shutil, sys; shutil.copymode(sys.argv[1], sys.argv[2])' "$README" "$tmp_file"
 mv "$tmp_file" "$README"
 trap - EXIT
 

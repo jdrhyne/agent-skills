@@ -1,7 +1,8 @@
-#!/bin/bash
-# Fetch a specific doc
-if [ -z "$1" ]; then
-  echo "Usage: fetch-doc.sh <path>"
-  exit 1
+#!/usr/bin/env bash
+set -euo pipefail
+path=${1:-}
+if [[ ! $path =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]]; then
+  echo "Usage: fetch-doc.sh <doc/path>" >&2
+  exit 2
 fi
-echo "Fetching: https://docs.openclaw.ai/$1"
+exec curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 "https://docs.openclaw.ai/$path.md"

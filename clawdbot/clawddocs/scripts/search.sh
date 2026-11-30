@@ -1,8 +1,7 @@
-#!/bin/bash
-# Search docs by keyword
-if [ -z "$1" ]; then
-  echo "Usage: search.sh <keyword>"
-  exit 1
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ -z ${1:-} ]]; then
+  echo "Usage: search.sh <keyword>" >&2
+  exit 2
 fi
-echo "Searching docs for: $1"
-# In full version, this searches the full-text index
+curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 30 https://docs.openclaw.ai/llms.txt | grep -iF -- "$1"

@@ -5,6 +5,9 @@ set -euo pipefail
 REPO_URL="https://github.com/jdrhyne/agent-skills.git"
 REPO_DIR="${AGENT_SKILLS_REPO:-$HOME/.agent-skills-repo}"
 LOCAL_SKILLS_DIR="${CLAWD_SKILLS_DIR:-$HOME/clawd/skills}"
+if [[ -z "${CLAWD_SKILLS_DIR:-}" && ! -d "$LOCAL_SKILLS_DIR" ]]; then
+    LOCAL_SKILLS_DIR="${OPENCLAW_STATE_DIR:-$HOME/.openclaw}/workspace/skills"
+fi
 
 # Colors
 RED='\033[0;31m'
@@ -18,6 +21,13 @@ success() { echo -e "${GREEN}✓${NC} $*"; }
 warn() { echo -e "${YELLOW}⚠${NC} $*"; }
 error() { echo -e "${RED}✗${NC} $*" >&2; }
 
+validate_name() {
+    if [[ ! "$1" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ${#1} -gt 64 ]]; then
+        error "Expected a lowercase skill name with optional single hyphens."
+        return 2
+    fi
+}
+
 # Ensure repo is cloned and up to date
 ensure_repo() {
     if [[ ! -d "$REPO_DIR/.git" ]]; then
@@ -30,13 +40,23 @@ ensure_repo() {
 pull_repo() {
     ensure_repo
     info "Pulling latest changes..."
-    git -C "$REPO_DIR" pull --ff-only origin main 2>/dev/null || git -C "$REPO_DIR" pull origin main
+    if [[ "$(git -C "$REPO_DIR" remote get-url origin)" != "$REPO_URL" ||
+          "$(git -C "$REPO_DIR" remote get-url --push origin)" != "$REPO_URL" ||
+          "$(git -C "$REPO_DIR" symbolic-ref --short HEAD)" != main ||
+          -n "$(git -C "$REPO_DIR" status --porcelain --untracked-files=all)" ]]; then
+        error "Use a clean dedicated cache on main tracking $REPO_URL."
+        return 1
+    fi
+    git -C "$REPO_DIR" pull --ff-only origin main
+    if [[ "$(git -C "$REPO_DIR" rev-parse HEAD)" != "$(git -C "$REPO_DIR" rev-parse FETCH_HEAD)" ]]; then
+        error "Local cache has unpublished commits."
+        return 1
+    fi
     success "Repository updated"
 }
 
 # List available skills
 cmd_list() {
-    ensure_repo
     pull_repo
     
     echo ""
@@ -74,6 +94,7 @@ cmd_install() {
         exit 1
     fi
     
+    if ! $install_all; then validate_name "$skill_name"; fi
     pull_repo
     
     if $install_all; then
@@ -94,34 +115,64 @@ cmd_install() {
     fi
 }
 
+same_skill_tree() {
+    python3 - "$1" "$2" <<'PY'
+import filecmp
+import os
+from pathlib import Path
+import stat
+import sys
+
+
+def same(left, right):
+    mode = left.lstat().st_mode
+    if mode != right.lstat().st_mode:
+        return False
+    if stat.S_ISLNK(mode):
+        return os.readlink(left) == os.readlink(right)
+    if stat.S_ISREG(mode):
+        return filecmp.cmp(left, right, shallow=False)
+    if stat.S_ISDIR(mode):
+        names = {entry.name for entry in left.iterdir()}
+        return names == {entry.name for entry in right.iterdir()} and all(
+            same(left / name, right / name) for name in names
+        )
+    return False
+
+
+sys.exit(0 if same(Path(sys.argv[1]), Path(sys.argv[2])) else 1)
+PY
+}
+
 install_single_skill() {
     local skill_name="$1"
+    validate_name "$skill_name"
     local src="$REPO_DIR/skills/$skill_name"
     local dest="$LOCAL_SKILLS_DIR/$skill_name"
     
-    if [[ ! -d "$src" ]]; then
-        error "Skill '$skill_name' not found in repository"
-        exit 1
+    if [[ -L "$src" || ! -f "$src/SKILL.md" || -L "$dest" ]]; then
+        error "Expected a skill folder and a non-symlink destination."
+        return 1
     fi
-    
-    # Create local skills dir if needed
     mkdir -p "$LOCAL_SKILLS_DIR"
-    
-    # Remove existing and copy fresh
-    if [[ -d "$dest" ]]; then
-        rm -rf "$dest"
-        info "Updating $skill_name..."
-    else
-        info "Installing $skill_name..."
+    local stage backup
+    stage=$(mktemp -d "$LOCAL_SKILLS_DIR/.install.XXXXXXXX")
+    cp -Rp "$src" "$stage/new"
+    if [[ -e "$dest" ]]; then
+        if same_skill_tree "$src" "$dest"; then
+            rm -r "$stage"
+            success "$skill_name already matches"
+            return
+        fi
+        backup="$stage/previous"
+        mv "$dest" "$backup"
+        info "Previous installation saved at $backup"
     fi
-    
-    cp -r "$src" "$dest"
-    
-    # Make scripts executable
-    if [[ -d "$dest/scripts" ]]; then
-        chmod +x "$dest/scripts"/* 2>/dev/null || true
+    if ! mv "$stage/new" "$dest"; then
+        if [[ -n "${backup:-}" && ! -e "$dest" ]]; then mv "$backup" "$dest"; fi
+        return 1
     fi
-    
+    if [[ -z "${backup:-}" ]]; then rmdir "$stage"; fi
     success "Installed $skill_name → $dest"
 }
 
@@ -134,6 +185,7 @@ cmd_push() {
         exit 1
     fi
     
+    validate_name "$skill_name"
     local src="$LOCAL_SKILLS_DIR/$skill_name"
     local dest="$REPO_DIR/skills/$skill_name"
     
@@ -142,13 +194,17 @@ cmd_push() {
         exit 1
     fi
     
-    if [[ ! -f "$src/SKILL.md" ]]; then
+    if [[ -L "$src" || ! -f "$src/SKILL.md" || -L "$src/SKILL.md" ]]; then
         error "Skill must have a SKILL.md file"
         exit 1
     fi
     
     pull_repo
     
+    if [[ -L "$REPO_DIR/skills" || -L "$dest" || -n "$(git -C "$REPO_DIR" ls-files --others --ignored --exclude-standard -- "skills/$skill_name")" ]]; then
+        error "Destination contains a symlink or ignored files; review the cache manually."
+        return 1
+    fi
     # Determine action (add vs update)
     local action="Add"
     if [[ -d "$REPO_DIR/skills/$skill_name" ]]; then
@@ -176,16 +232,18 @@ cmd_push() {
     cp -r "$src" "$dest"
     
     # Commit
-    git add "skills/$skill_name"
+    ./scripts/update-readme.sh
+    ./scripts/validate-skills.sh
+    git add -- "skills/$skill_name" README.md
     
     if git diff --cached --quiet; then
         warn "No changes to push for $skill_name"
         git checkout main
-        git branch -D "$branch_name"
+        git branch -d "$branch_name"
         exit 0
     fi
     
-    git commit --no-gpg-sign -m "$action $skill_name skill"
+    git commit -m "$action $skill_name skill"
     
     info "Pushing branch to remote..."
     git push -u origin "$branch_name" 2>&1
@@ -193,20 +251,14 @@ cmd_push() {
     # Create PR using gh CLI
     info "Creating pull request..."
     local pr_url
-    local action_lower=$(echo "$action" | tr '[:upper:]' '[:lower:]')
-    local skill_desc=$(grep -A1 "^description:" "$dest/SKILL.md" 2>/dev/null | tail -1 | sed 's/^description: *//' || echo "No description found")
-    local pr_body="This PR ${action_lower}s the \`$skill_name\` skill.
-
-## Skill Description
-${skill_desc}
-
----
-*Created via \`skill-sync push\`*"
+    body_file=$(mktemp)
+    trap 'rm -f "$body_file"' EXIT
+    printf '## What and why\n%s the %s skill from the reviewed local package.\n\n## How\nSync the package and regenerate the catalog.\n\n## Testing\nRan scripts/validate-skills.sh.\n' "$action" "$skill_name" > "$body_file"
 
     pr_url=$(gh pr create \
         --repo jdrhyne/agent-skills \
         --title "$action $skill_name skill" \
-        --body "$pr_body" \
+        --draft --body-file "$body_file" \
         --head "$branch_name" \
         --base main 2>&1) || {
             error "Failed to create PR. You can create it manually at:"
@@ -215,6 +267,9 @@ ${skill_desc}
             exit 1
         }
     
+    rm -f "$body_file"
+    trap - EXIT
+
     # Switch back to main
     git checkout main
     
@@ -244,7 +299,7 @@ Commands:
 
 Configuration:
   AGENT_SKILLS_REPO     Repo clone location (default: ~/.agent-skills-repo)
-  CLAWD_SKILLS_DIR      Local skills dir (default: ~/clawd/skills)
+  CLAWD_SKILLS_DIR      Local skills directory (current selection: $LOCAL_SKILLS_DIR)
 
 EOF
 }

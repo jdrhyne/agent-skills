@@ -21,14 +21,11 @@ function detectGalleryPattern() {
   for (const p of patterns) {
     const els = document.querySelectorAll(p.selector);
     if (els.length > 0) {
-      const sample = els[0];
       return {
         pattern: p.name,
         selector: p.selector,
         attribute: p.attr,
-        count: els.length,
-        sampleUrl: sample.getAttribute(p.attr) || sample.src,
-        sampleHtml: sample.outerHTML.substring(0, 300)
+        count: els.length
       };
     }
   }

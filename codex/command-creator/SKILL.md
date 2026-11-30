@@ -10,6 +10,8 @@ permissions:
 
 This skill guides the creation of Claude Code slash commands - reusable workflows that can be invoked with `/command-name` in Claude Code conversations.
 
+Claude Code supports single-file commands and skill directories. Keep an existing command in its current layout. When a new workflow needs bundled files, use `.claude/skills/<name>/SKILL.md` with adjacent resources. For workflows that must be invoked by the user, set `disable-model-invocation: true`. Check names for collisions before writing. [Claude Code skills and commands](https://code.claude.com/docs/en/skills)
+
 ## About Slash Commands
 
 Slash commands are markdown files stored in `.claude/commands/` (project-level) or `~/.claude/commands/` (global/user-level) that get expanded into prompts when invoked. They're ideal for:
@@ -70,7 +72,7 @@ argument-hint: <placeholder> (optional, if command takes arguments)
 1. Check git repository status: `git rev-parse --is-inside-work-tree 2>/dev/null`
 2. Default location:
    - If in git repo → Project-level: `.claude/commands/`
-   - If not in git repo → Global: `~/.claude/commands/`
+   - If outside a Git repo → use the identified project directory, or ask which project or user scope is intended
 3. Allow user override:
    - If user explicitly mentions "global" or "user-level" → Use `~/.claude/commands/`
    - If user explicitly mentions "project" or "project-level" → Use `.claude/commands/`
@@ -86,7 +88,7 @@ Help the user understand different command types. Load **patterns.md** from this
 - **Agent Delegation** - Context → Delegate → Iterate (e.g., create-implementation-plan)
 - **Simple Execution** - Run command with args (e.g., codex-review)
 
-Ask the user: "Which pattern is closest to what you want to create?" This helps frame the conversation.
+Choose the pattern from the requested outcome. Ask only if a material decision is missing.
 
 ### Step 3: Gather Command Information
 

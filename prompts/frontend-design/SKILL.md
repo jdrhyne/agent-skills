@@ -60,7 +60,7 @@ Display: Architects Daughter, Oxanium
 
 ### 3. Theme Patterns
 
-**Modern Dark Mode (Vercel/Linear style):**
+**Light neutral palette:**
 ```css
 :root {
   --background: oklch(1 0 0);
@@ -121,28 +121,7 @@ bounce: 600ms [S0.95→1.05→1]
 
 ### 5. Implementation Rules
 
-**Tailwind CSS:**
-```html
-<!-- Import via CDN for prototypes -->
-<script src="https://cdn.tailwindcss.com"></script>
-```
-
-**Flowbite (component library):**
-```html
-<link href="https://cdn.jsdelivr.net/npm/flowbite@2.0.0/dist/flowbite.min.css" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/flowbite@2.0.0/dist/flowbite.min.js"></script>
-```
-
-**Icons (Lucide):**
-```html
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script>lucide.createIcons();</script>
-```
-
-**Images:**
-- Use real placeholder services: Unsplash, placehold.co
-- Never make up image URLs
-- Example: `https://images.unsplash.com/photo-xxx?w=800&h=600`
+Use the project’s existing styles, icon packages and dependency versions. In a standalone prototype, document any external assets the design relies on. Prefer verified image URLs or supplied local assets, and provide descriptive alternatives when images convey information.
 
 ### 6. Responsive Design
 
@@ -167,9 +146,9 @@ Always design mobile-first and responsive:
 
 - Use semantic HTML (header, main, nav, section, article)
 - Include proper heading hierarchy (h1 → h2 → h3)
-- Add aria-labels to interactive elements
+- Use visible labels or native names for controls; give icon-only controls an accessible name
 - Ensure sufficient color contrast (4.5:1 minimum)
-- Support keyboard navigation
+- Support keyboard navigation and respect reduced-motion preferences
 
 ### 8. Component Design Tips
 
