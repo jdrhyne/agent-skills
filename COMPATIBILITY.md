@@ -15,6 +15,7 @@ Use this table to decide which folder to install. Requirements come from the rep
 | [jira](skills/jira/) | An authenticated Jira connector or a configured Jira CLI exposing the requested operation. |
 | [nutrient-openclaw](skills/nutrient-openclaw/) | OpenClaw with the documented Nutrient plugin. DWS document processing uses an external service and consumes credits. |
 | [planner](skills/planner/) | Project context and Markdown for a task plan. |
+| [prove-it](skills/prove-it/) | A coding agent with shell access to run the project's own checks. Instructions only; no bundled scripts. |
 | [salesforce](skills/salesforce/) | An authenticated Salesforce CLI (`sf`) and access to the target org. |
 | [task-orchestrator](skills/task-orchestrator/) | A task plan and the native worker or local CLI backend selected in the skill. |
 | [zendesk](skills/zendesk/) | Authorized access to the Zendesk API for the named tenant. |
