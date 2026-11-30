@@ -2,6 +2,7 @@
 
 ## 2026-11-29 · README arcade cover
 
+- The restored cover still advertised Remotion after the package was retired. A byte-for-byte comparison preserved the old label. Check the marquee against the current skill names as well as checking its placement and column widths.
 - The catalog rewrite moved the original cover into a collapsed footer, and the reader experienced it as removed. When restructuring this README, preserve the cover’s visible placement beneath the title. Compare the fenced artwork with the original revision and check that reading it requires no click.
 
 ## 2026-11-29 · Public skill catalog
