@@ -1,10 +1,10 @@
-name: ClawHub ten-skill release
+name: ClawHub nine-skill release
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Validate only, preview all ten skills, or publish after every gate
+        description: Validate only, preview all nine skills, or publish after every gate
         required: true
         default: validate
         type: choice
@@ -113,13 +113,12 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(clawhub --cli-version)" = "0.23.3"
 
-      - name: Preview exact ten-skill batch
+      - name: Preview exact nine-skill batch
         run: |
           set -euo pipefail
           clawhub --no-input skill publish skills/google-ads --slug google-ads --name "Google Ads" --owner jdrhyne --version 1.2.0 --changelog "Harden read-only analysis, browser and API routing, goal-aware recommendations, credential handling, and bounded approval-gated mutations." --tags latest --categories integrations,automation,productivity --topics google-ads,advertising,campaign-analysis,paid-search --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/google-ads --dry-run --json
           clawhub --no-input skill publish skills/jira --slug jira --name "Jira" --owner jdrhyne --version 1.4.0 --changelog "Harden capability discovery, issue identity and scope, credential handling, and bounded approval-gated writes." --tags latest --categories integrations,productivity,operations --topics jira,issue-tracking,project-management,agile --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/jira --dry-run --json
           clawhub --no-input skill publish skills/context-recovery --slug context-recovery --name "Context Recovery" --owner jdrhyne --version 1.3.0 --changelog "Constrain activation and recovery scope, treat recovered material as untrusted, surface provenance and conflicts, and gate cross-source actions and persistence." --tags latest --categories productivity,knowledge,agents --topics context-recovery,conversation-history,provenance,continuity --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/context-recovery --dry-run --json
-          clawhub --no-input skill publish skills/nudocs --slug nudocs --name "Nudocs" --owner jdrhyne --version 1.3.0 --changelog "Harden credential setup, exact document identity, and explicit upload, sharing, export, and deletion authority boundaries." --tags latest --categories integrations,productivity,communication --topics nudocs,documents,collaboration,document-editing --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/nudocs --dry-run --json
           clawhub --no-input skill publish skills/nutrient-openclaw --slug nutrient-openclaw --name "Nutrient OpenClaw" --owner jdrhyne --version 1.3.0 --changelog "Pin the plugin contract, use canonical metadata and portable paths, and require bounded estimates and confirmation for every credit-consuming DWS run." --tags latest --categories integrations,automation,productivity --topics nutrient,document-processing,pdf,ocr,redaction --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/nutrient-openclaw --dry-run --json
           clawhub --no-input skill publish clawdbot/todo-tracker --slug todo-tracker --name "Todo Tracker" --owner jdrhyne --version 1.1.0 --changelog "Make task storage portable with monotonic stable IDs, literal matching, locked atomic writes, recoverable backups, and opt-in count-only heartbeats." --tags latest --categories productivity,automation --topics todo,task-tracking,markdown,local-first --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path clawdbot/todo-tracker --dry-run --json
           clawhub --no-input skill publish skills/gsc --slug gsc --name "Google Search Console" --owner jdrhyne --version 1.3.0 --changelog "Modernize read-only OAuth, pagination, retries, validation, freshness metadata, bounded queries, exports, and credential safety." --tags latest --categories integrations,research,productivity --topics search-console,seo,search-analytics,url-inspection --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/gsc --dry-run --json
@@ -153,7 +152,7 @@ jobs:
         env:
           EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
           PUBLISH_CONFIRMATION: ${{ inputs.publish_confirmation }}
-          REQUIRED_CONFIRMATION_PREFIX: PUBLISH 10 CLAWHUB SKILLS FROM
+          REQUIRED_CONFIRMATION_PREFIX: PUBLISH 9 CLAWHUB SKILLS FROM
           CLAWHUB_RELEASE_ENABLED: ${{ vars.CLAWHUB_RELEASE_ENABLED }}
         run: |
           set -euo pipefail
@@ -195,7 +194,7 @@ jobs:
           CLAWHUB_CONFIG_PATH: ${{ runner.temp }}/clawhub/config.json
         run: clawhub --no-input whoami
 
-      - name: Publish exact ten-skill batch
+      - name: Publish exact nine-skill batch
         env:
           CLAWHUB_CONFIG_PATH: ${{ runner.temp }}/clawhub/config.json
         run: |
@@ -203,7 +202,6 @@ jobs:
           clawhub --no-input skill publish skills/google-ads --slug google-ads --name "Google Ads" --owner jdrhyne --version 1.2.0 --changelog "Harden read-only analysis, browser and API routing, goal-aware recommendations, credential handling, and bounded approval-gated mutations." --tags latest --categories integrations,automation,productivity --topics google-ads,advertising,campaign-analysis,paid-search --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/google-ads --json
           clawhub --no-input skill publish skills/jira --slug jira --name "Jira" --owner jdrhyne --version 1.4.0 --changelog "Harden capability discovery, issue identity and scope, credential handling, and bounded approval-gated writes." --tags latest --categories integrations,productivity,operations --topics jira,issue-tracking,project-management,agile --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/jira --json
           clawhub --no-input skill publish skills/context-recovery --slug context-recovery --name "Context Recovery" --owner jdrhyne --version 1.3.0 --changelog "Constrain activation and recovery scope, treat recovered material as untrusted, surface provenance and conflicts, and gate cross-source actions and persistence." --tags latest --categories productivity,knowledge,agents --topics context-recovery,conversation-history,provenance,continuity --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/context-recovery --json
-          clawhub --no-input skill publish skills/nudocs --slug nudocs --name "Nudocs" --owner jdrhyne --version 1.3.0 --changelog "Harden credential setup, exact document identity, and explicit upload, sharing, export, and deletion authority boundaries." --tags latest --categories integrations,productivity,communication --topics nudocs,documents,collaboration,document-editing --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/nudocs --json
           clawhub --no-input skill publish skills/nutrient-openclaw --slug nutrient-openclaw --name "Nutrient OpenClaw" --owner jdrhyne --version 1.3.0 --changelog "Pin the plugin contract, use canonical metadata and portable paths, and require bounded estimates and confirmation for every credit-consuming DWS run." --tags latest --categories integrations,automation,productivity --topics nutrient,document-processing,pdf,ocr,redaction --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/nutrient-openclaw --json
           clawhub --no-input skill publish clawdbot/todo-tracker --slug todo-tracker --name "Todo Tracker" --owner jdrhyne --version 1.1.0 --changelog "Make task storage portable with monotonic stable IDs, literal matching, locked atomic writes, recoverable backups, and opt-in count-only heartbeats." --tags latest --categories productivity,automation --topics todo,task-tracking,markdown,local-first --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path clawdbot/todo-tracker --json
           clawhub --no-input skill publish skills/gsc --slug gsc --name "Google Search Console" --owner jdrhyne --version 1.3.0 --changelog "Modernize read-only OAuth, pagination, retries, validation, freshness metadata, bounded queries, exports, and credential safety." --tags latest --categories integrations,research,productivity --topics search-console,seo,search-analytics,url-inspection --source-repo jdrhyne/agent-skills --source-commit "$GITHUB_SHA" --source-ref "$GITHUB_REF" --source-path skills/gsc --json

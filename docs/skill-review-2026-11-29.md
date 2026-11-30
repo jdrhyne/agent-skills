@@ -1,5 +1,7 @@
 # Skill catalog review · November 29, 2026
 
+This is the assessment of the [35-package candidate](https://github.com/jdrhyne/agent-skills/tree/467654507b92375d685f0912825a0b306727c261) before pruning. The current [catalog and migration table](../README.md#removed-skills-and-replacements) cover the 20 retained packages and the destinations for retired skills.
+
 The baseline is the [public main revision](https://github.com/jdrhyne/agent-skills/tree/439cd3a9da78c4f463a0c0b5ba30a217b24b7c3b). It contains 34 packages across four directories. This review covered every entrypoint and followed the scripts and references needed for the findings below. The proposed addition brings the catalog to 35. Read the [compatibility matrix](../COMPATIBILITY.md) for installation requirements.
 
 ## Which workflow to use

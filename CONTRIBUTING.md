@@ -106,7 +106,7 @@ Choose the pattern that fits your task:
 
 | Pattern | Lines | Best For | Example |
 |---------|-------|----------|---------|
-| **Mindset** | ~50 | Creative tasks requiring taste | frontend-design |
+| **Mindset** | ~50 | Decision reviews and reasoning frameworks | munger-observer |
 | **Process** | ~200 | Complex multi-step workflows | task-orchestrator |
 | **Tool** | ~300 | Precise operations on specific formats | ga4, jira |
 

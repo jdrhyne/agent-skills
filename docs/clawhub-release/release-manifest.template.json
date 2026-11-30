@@ -21,7 +21,7 @@
     "release_enabled_variable": "CLAWHUB_RELEASE_ENABLED",
     "release_enabled_value": "true",
     "environment_reviewers_configured_externally": true,
-    "publish_confirmation_template": "PUBLISH 10 CLAWHUB SKILLS FROM {sha}",
+    "publish_confirmation_template": "PUBLISH 9 CLAWHUB SKILLS FROM {sha}",
     "expected_commit_must_match": true,
     "dry_run_before_publish": true,
     "slug_migration_enabled": false
@@ -56,16 +56,6 @@
       "tags": ["latest"],
       "categories": ["productivity", "knowledge", "agents"],
       "topics": ["context-recovery", "conversation-history", "provenance", "continuity"]
-    },
-    {
-      "slug": "nudocs",
-      "name": "Nudocs",
-      "version": "1.3.0",
-      "source_path": "skills/nudocs",
-      "changelog": "Harden credential setup, exact document identity, and explicit upload, sharing, export, and deletion authority boundaries.",
-      "tags": ["latest"],
-      "categories": ["integrations", "productivity", "communication"],
-      "topics": ["nudocs", "documents", "collaboration", "document-editing"]
     },
     {
       "slug": "nutrient-openclaw",

@@ -30,7 +30,7 @@ def replace_once(text: str, old: str, new: str) -> str:
 
 
 def mutate_publish(old: str, new: str) -> str:
-    marker = "      - name: Publish exact ten-skill batch"
+    marker = "      - name: Publish exact nine-skill batch"
     prefix, block = WORKFLOW.split(marker, maxsplit=1)
     if old not in block:
         raise AssertionError(f"publish block does not contain {old!r}")
@@ -38,7 +38,7 @@ def mutate_publish(old: str, new: str) -> str:
 
 
 def mutate_preview(old: str, new: str) -> str:
-    marker = "      - name: Preview exact ten-skill batch"
+    marker = "      - name: Preview exact nine-skill batch"
     prefix, block = WORKFLOW.split(marker, maxsplit=1)
     preview, suffix = block.split("\n  publish:\n", maxsplit=1)
     if old not in preview:
@@ -47,7 +47,18 @@ def mutate_preview(old: str, new: str) -> str:
 
 
 class ReleaseManifestTests(unittest.TestCase):
-    def test_manifest_has_exact_ten_release_identities(self) -> None:
+    def test_nudocs_is_historical_only_and_cannot_enter_release(self) -> None:
+        template = clawhub_release.load_template()
+        captured = {row["slug"] for row in clawhub_release.load_public_baseline()["skills"]}
+        self.assertIn("nudocs", captured)
+        self.assertNotIn("nudocs", [row["slug"] for row in template["releases"]])
+        self.assertNotIn("skills/nudocs", clawhub_release.EXPECTED_IGNORE_RULES)
+        replacement = dict(template["releases"][0], slug="nudocs", source_path="skills/nudocs")
+        for releases in ([replacement, *template["releases"][1:]], [*template["releases"], replacement]):
+            with self.subTest(size=len(releases)), self.assertRaises(ValueError):
+                clawhub_release.validate_template(dict(template, releases=releases))
+
+    def test_manifest_has_exact_nine_release_identities(self) -> None:
         template = clawhub_release.load_template()
         self.assertEqual(
             template["releases"], list(clawhub_release.EXPECTED_RELEASE_SPECS)
@@ -123,7 +134,7 @@ class ReleaseManifestTests(unittest.TestCase):
         template["releases"][0]["changelog"] = "A coordinated but unreviewed change."
         template["releases"][0]["categories"] = ["productivity"]
         template["releases"][0]["topics"] = ["advertising"]
-        with self.assertRaisesRegex(ValueError, "immutable ten-entry"):
+        with self.assertRaisesRegex(ValueError, "immutable nine-entry"):
             clawhub_release.validate_template(template)
 
     def test_prohibited_action_value_order_and_completeness_are_immutable(self) -> None:
@@ -289,10 +300,10 @@ class ReleaseManifestTests(unittest.TestCase):
             WORKFLOW, clawhub_release.load_template()
         )
 
-    def test_workflow_has_exact_twenty_canonical_commands(self) -> None:
+    def test_workflow_has_exact_eighteen_canonical_commands(self) -> None:
         commands = clawhub_release.extract_publish_commands(WORKFLOW)
-        self.assertEqual(len(commands), 20)
-        self.assertEqual(["--dry-run" in command for command in commands], [True] * 10 + [False] * 10)
+        self.assertEqual(len(commands), 18)
+        self.assertEqual(["--dry-run" in command for command in commands], [True] * 9 + [False] * 9)
 
     def test_publish_must_depend_on_preview(self) -> None:
         mutated = replace_once(WORKFLOW, "    needs: preview\n", "")

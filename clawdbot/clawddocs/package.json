@@ -1,9 +1,0 @@
-{
-  "name": "clawddocs",
-  "version": "1.2.2",
-  "description": "Search the official OpenClaw documentation index and fetch individual pages",
-  "main": "SKILL.md",
-  "keywords": ["clawdbot", "documentation", "help", "docs"],
-  "author": "NicholasSpisak",
-  "license": "MIT"
-}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and render the exact ten-skill ClawHub release contract."""
+"""Validate and render the exact nine-skill ClawHub release contract."""
 
 from __future__ import annotations
 
@@ -53,16 +53,6 @@ EXPECTED_RELEASE_SPECS = (
         "tags": ["latest"],
         "categories": ["productivity", "knowledge", "agents"],
         "topics": ["context-recovery", "conversation-history", "provenance", "continuity"],
-    },
-    {
-        "slug": "nudocs",
-        "name": "Nudocs",
-        "version": "1.3.0",
-        "source_path": "skills/nudocs",
-        "changelog": "Harden credential setup, exact document identity, and explicit upload, sharing, export, and deletion authority boundaries.",
-        "tags": ["latest"],
-        "categories": ["integrations", "productivity", "communication"],
-        "topics": ["nudocs", "documents", "collaboration", "document-editing"],
     },
     {
         "slug": "nutrient-openclaw",
@@ -314,7 +304,6 @@ EXPECTED_IGNORE_RULES = {
     "skills/google-ads": COMMON_IGNORE_RULES,
     "skills/jira": COMMON_IGNORE_RULES,
     "skills/context-recovery": COMMON_IGNORE_RULES,
-    "skills/nudocs": COMMON_IGNORE_RULES,
     "skills/nutrient-openclaw": COMMON_IGNORE_RULES,
     "clawdbot/todo-tracker": COMMON_IGNORE_RULES,
     "skills/gsc": ANALYTICS_IGNORE_RULES,
@@ -402,7 +391,7 @@ def validate_template(data: dict[str, Any]) -> None:
         "release_enabled_variable": "CLAWHUB_RELEASE_ENABLED",
         "release_enabled_value": "true",
         "environment_reviewers_configured_externally": True,
-        "publish_confirmation_template": "PUBLISH 10 CLAWHUB SKILLS FROM {sha}",
+        "publish_confirmation_template": "PUBLISH 9 CLAWHUB SKILLS FROM {sha}",
         "expected_commit_must_match": True,
         "dry_run_before_publish": True,
         "slug_migration_enabled": False,
@@ -411,8 +400,8 @@ def validate_template(data: dict[str, Any]) -> None:
         raise ValueError("release gates drifted")
 
     releases = data.get("releases")
-    if not isinstance(releases, list) or len(releases) != 10:
-        raise ValueError("release manifest must contain exactly ten maintained releases")
+    if not isinstance(releases, list) or len(releases) != 9:
+        raise ValueError("release manifest must contain exactly nine maintained releases")
     if [entry.get("slug") for entry in releases] != list(EXPECTED_RELEASES):
         raise ValueError("release order or slug set drifted")
     required_release_fields = {
@@ -464,7 +453,7 @@ def validate_template(data: dict[str, Any]) -> None:
             ):
                 raise ValueError(f"release topic invalid or reserved for {slug}: {topic}")
     if releases != list(EXPECTED_RELEASE_SPECS):
-        raise ValueError("release specifications drifted from the immutable ten-entry contract")
+        raise ValueError("release specifications drifted from the immutable nine-entry contract")
 
     if data.get("deprecations") != [
         {
@@ -514,15 +503,18 @@ def validate_public_baseline(
 
     skills = baseline.get("skills")
     if not isinstance(skills, list) or len(skills) != 11:
-        raise ValueError("public baseline must contain ten maintained skills and sysadmin-toolbox")
+        raise ValueError("historical public baseline must contain its eleven recorded skills")
     by_slug = {entry.get("slug"): entry for entry in skills if isinstance(entry, dict)}
-    if set(by_slug) != set(EXPECTED_RELEASES) | {"sysadmin-toolbox"}:
+    if set(by_slug) != set(EXPECTED_BASELINE_VERSIONS) | {"sysadmin-toolbox"}:
         raise ValueError("public baseline skill set drifted")
     release_by_slug = {entry["slug"]: entry for entry in template["releases"]}
     for slug, baseline_version in EXPECTED_BASELINE_VERSIONS.items():
         entry = by_slug[slug]
         if entry.get("version") != baseline_version:
             raise ValueError(f"public baseline version drifted for {slug}")
+        if slug == "nudocs":
+            # The immutable baseline retains the former package and its historical source path.
+            continue
         if entry.get("source_path") != EXPECTED_RELEASES[slug][1]:
             raise ValueError(f"public baseline source path drifted for {slug}")
         if _semver_tuple(release_by_slug[slug]["version"]) <= _semver_tuple(baseline_version):
@@ -638,12 +630,12 @@ def _load_unique_workflow(workflow: str) -> dict[str, Any]:
 
 def _expected_document_controls() -> dict[Any, Any]:
     return {
-        "name": "ClawHub ten-skill release",
+        "name": "ClawHub nine-skill release",
         True: {
             "workflow_dispatch": {
                 "inputs": {
                     "mode": {
-                        "description": "Validate only, preview all ten skills, or publish after every gate",
+                        "description": "Validate only, preview all nine skills, or publish after every gate",
                         "required": True,
                         "default": "validate",
                         "type": "choice",
@@ -706,7 +698,7 @@ def _expected_step_surfaces() -> dict[str, list[tuple[str, str]]]:
             ("Set up pinned Node.js", "actions/setup-node@v4"),
             ("Install pinned ClawHub CLI", "run"),
             ("Verify preview provenance", "run"),
-            ("Preview exact ten-skill batch", "run"),
+            ("Preview exact nine-skill batch", "run"),
         ],
         "publish": [
             ("Check out the exact workflow commit", "actions/checkout@v4"),
@@ -715,7 +707,7 @@ def _expected_step_surfaces() -> dict[str, list[tuple[str, str]]]:
             ("Enforce human publication gates", "run"),
             ("Create owner-only ClawHub auth config", "run"),
             ("Verify ClawHub authentication", "run"),
-            ("Publish exact ten-skill batch", "run"),
+            ("Publish exact nine-skill batch", "run"),
             ("Remove temporary ClawHub auth config", "run"),
         ],
     }
@@ -768,7 +760,7 @@ def _expected_step_metadata() -> dict[tuple[str, str], dict[str, Any]]:
         ("preview", "Set up pinned Node.js"): node,
         ("preview", "Install pinned ClawHub CLI"): {"name": "Install pinned ClawHub CLI"},
         ("preview", "Verify preview provenance"): {"name": "Verify preview provenance"},
-        ("preview", "Preview exact ten-skill batch"): {"name": "Preview exact ten-skill batch"},
+        ("preview", "Preview exact nine-skill batch"): {"name": "Preview exact nine-skill batch"},
         ("publish", "Check out the exact workflow commit"): checkout,
         ("publish", "Set up pinned Node.js"): node,
         ("publish", "Install pinned ClawHub CLI"): {"name": "Install pinned ClawHub CLI"},
@@ -777,7 +769,7 @@ def _expected_step_metadata() -> dict[tuple[str, str], dict[str, Any]]:
             "env": {
                 "EXPECTED_SOURCE_COMMIT": "${{ inputs.expected_source_commit }}",
                 "PUBLISH_CONFIRMATION": "${{ inputs.publish_confirmation }}",
-                "REQUIRED_CONFIRMATION_PREFIX": "PUBLISH 10 CLAWHUB SKILLS FROM",
+                "REQUIRED_CONFIRMATION_PREFIX": "PUBLISH 9 CLAWHUB SKILLS FROM",
                 "CLAWHUB_RELEASE_ENABLED": "${{ vars.CLAWHUB_RELEASE_ENABLED }}",
             },
         },
@@ -792,8 +784,8 @@ def _expected_step_metadata() -> dict[tuple[str, str], dict[str, Any]]:
             "name": "Verify ClawHub authentication",
             "env": config_env,
         },
-        ("publish", "Publish exact ten-skill batch"): {
-            "name": "Publish exact ten-skill batch",
+        ("publish", "Publish exact nine-skill batch"): {
+            "name": "Publish exact nine-skill batch",
             "env": config_env,
         },
         ("publish", "Remove temporary ClawHub auth config"): {
@@ -842,7 +834,7 @@ def _expected_run_bodies(template: dict[str, Any]) -> dict[tuple[str, str], str]
             'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n'
             'test "$(clawhub --cli-version)" = "0.23.3"\n'
         ),
-        ("preview", "Preview exact ten-skill batch"): f"set -euo pipefail\n{preview_lines}\n",
+        ("preview", "Preview exact nine-skill batch"): f"set -euo pipefail\n{preview_lines}\n",
         ("publish", "Install pinned ClawHub CLI"): "npm install --global clawhub@0.23.3",
         ("publish", "Enforce human publication gates"): (
             "set -euo pipefail\n"
@@ -876,7 +868,7 @@ def _expected_run_bodies(template: dict[str, Any]) -> dict[tuple[str, str], str]
             'test "$(stat -c \'%a\' "$CLAWHUB_CONFIG_PATH")" = "600"\n'
         ),
         ("publish", "Verify ClawHub authentication"): "clawhub --no-input whoami",
-        ("publish", "Publish exact ten-skill batch"): f"set -euo pipefail\n{publish_lines}\n",
+        ("publish", "Publish exact nine-skill batch"): f"set -euo pipefail\n{publish_lines}\n",
         ("publish", "Remove temporary ClawHub auth config"): (
             "set -euo pipefail\n"
             'rm -f -- "$CLAWHUB_CONFIG_PATH"\n'
@@ -950,8 +942,8 @@ def validate_workflow_publish_contract(workflow: str, template: dict[str, Any]) 
             raise ValueError(f"release workflow run body drifted: {key[0]} / {key[1]}")
 
     commands = extract_publish_commands(workflow)
-    if len(commands) != 20:
-        raise ValueError("release workflow must contain exactly 20 canonical publish commands")
+    if len(commands) != 18:
+        raise ValueError("release workflow must contain exactly 18 canonical publish commands")
     expected_commands = [
         canonical_publish_tokens(release, dry_run=True)
         for release in template["releases"]

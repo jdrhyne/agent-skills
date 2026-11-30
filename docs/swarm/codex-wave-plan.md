@@ -51,3 +51,14 @@ The [catalog review](../skill-review-2026-11-29.md) records the package-level fi
 | R3 | R1 | Implementation, existing skills and prompts | Read every entrypoint, check bundled tools by risk, and exercise scoped fixes with offline fixtures. Complete. |
 | R4 | R1 | Maintainer, catalog tooling and docs | Baseline false-pass fixture, corrected metadata validation, generated README and current host documentation. Complete. |
 | R5 | R2, R3, R4 | Reviewer, integrated candidate | Local verification receipts in the review. Public push and draft PR require owner approval. |
+
+## Follow-up catalog pruning
+
+| Task | Depends on | Write scope and owner | Acceptance |
+| --- | --- | --- | --- |
+| P1 | R5 | Maintainer, removed folders and README | Remove the 15 selected packages, preserve the eight featured entries, and map the four upstream replacements. |
+| P2 | R5 | Release maintainer, ClawHub contract and tests | Only the nine retained slugs can enter a new batch. Preserve the dated baseline and all publication gates. |
+| P3 | R5 | Catalog maintainer, compatibility and contributor docs | Each of the 20 retained skills has an install path. Current instructions use retained tools. |
+| P4 | P1–P3 | Reviewer, integrated worktree | Compare the filesystem and generated catalog, verify migration links, and run the catalog and release checks offline. |
+
+P1–P4 passed locally. Comparing package paths with `4676545` found the 15 requested removals and exactly 20 retained entries in both catalogs. All four upstream destinations contain a skill entrypoint. The catalog validator, 168 Python tests (including 47 release tests), the Todo Tracker shell suite, and the report generator’s template and conversion tests passed. The earlier 35-package review remains a dated record.
